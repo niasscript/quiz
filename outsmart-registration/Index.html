@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#071f3a" />
+  <base target="_top" />
+  <title>OUT Smart — Quiz by NEXT IAS | Inter-College UG Quiz</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500;1,6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <?!= include('Styles'); ?>
+</head>
+<body>
+  <!-- ==================== 1. HEADER ==================== -->
+  <header class="site-header">
+    <div class="container header-main">
+      <a href="#hero" id="brand-home-link" class="brand-lockup" aria-label="OUT Smart — Quiz by NEXT IAS Home">
+        <div class="outsmart-badge">
+          <span class="outsmart-title"><span class="logo-out">OUT</span><span class="logo-smart">Smart</span></span>
+          <span class="outsmart-powered-line">
+            <span class="powered-prefix">Quiz by</span>
+            <span class="nextias-inline-logo-box" id="header-logo-container">
+              <!-- Compact inline NEXT IAS fallback SVG (auto-replaced when NEXTIAS_LOGO_URL loads) -->
+              <svg class="nextias-logo-img" viewBox="0 0 110 22" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="NEXT IAS">
+                <text x="0" y="17" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="18" fill="#E5001E" letter-spacing="0.4">NEXT</text>
+                <text x="53" y="17" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="18" fill="#005BA5" letter-spacing="0.4">IAS</text>
+              </svg>
+            </span>
+          </span>
+        </div>
+      </a>
+
+      <nav class="nav-links" aria-label="Landing Page Navigation">
+        <a href="#properties" class="nav-link">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span>Eligibility</span>
+        </a>
+        <a href="#timeline" class="nav-link">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span>Schedule</span>
+        </a>
+        <a href="#prizes" class="nav-link">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+          <span>Prizes</span>
+        </a>
+        <a href="#register" id="nav-register-link" class="nav-link nav-link-cta">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+          <span>Register</span>
+        </a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" id="btn-header-signin" class="btn btn-outline btn-sm">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+          <span>Sign In</span>
+        </button>
+        <div id="header-user-controls" style="display:none;align-items:center;gap:8px;">
+          <span id="header-user-pill" class="user-pill"></span>
+          <button type="button" id="btn-header-dashboard" class="btn btn-navy btn-sm">Dashboard</button>
+          <button type="button" id="btn-header-signout" class="btn btn-outline btn-sm">Sign Out</button>
+        </div>
+        <button type="button" id="btn-header-new-team" class="btn btn-primary btn-sm">
+          <span>Register Now</span>
+          <svg class="icon-arrow" viewBox="0 0 24 24" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </button>
+        <button type="button" id="btn-mobile-menu" class="hamburger-btn" aria-label="Open Navigation Menu" aria-expanded="false" aria-controls="mobile-drawer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Hamburger Drawer -->
+  <div id="mobile-drawer-backdrop" class="mobile-drawer-backdrop" aria-hidden="true"></div>
+  <aside id="mobile-drawer" class="mobile-drawer" role="dialog" aria-modal="true" aria-label="Mobile Navigation Menu">
+    <div class="mobile-drawer-header">
+      <div class="outsmart-badge">
+        <span class="outsmart-title"><span class="logo-out">OUT</span><span class="logo-smart">Smart</span></span>
+        <span class="powered-prefix">Quiz by NEXT IAS</span>
+      </div>
+      <button type="button" id="btn-drawer-close" class="modal-close" aria-label="Close Menu">&times;</button>
+    </div>
+
+    <nav class="mobile-drawer-links" aria-label="All Mobile Links">
+      <a href="#hero" class="drawer-link" data-drawer-section="hero">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>Home</span>
+      </a>
+      <a href="#properties" class="drawer-link" data-drawer-section="properties">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <span>Eligibility &amp; Rules</span>
+      </a>
+      <a href="#timeline" class="drawer-link" data-drawer-section="timeline">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span>3-Phase Schedule</span>
+      </a>
+      <a href="#prizes" class="drawer-link" data-drawer-section="prizes">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+        <span>Quiz Prizes (Up to &#8377;1 Lakh)</span>
+      </a>
+      <button type="button" id="drawer-link-register" class="drawer-link drawer-link-primary">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+        <span>Register Now (Captain &amp; Team)</span>
+      </button>
+      <button type="button" id="drawer-link-share" class="drawer-link">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+        <span>Share Now (WhatsApp, Text, Email, Social)</span>
+      </button>
+      <div class="drawer-divider"></div>
+      <button type="button" id="drawer-link-signin" class="drawer-link">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+        <span>Sign In (OTP)</span>
+      </button>
+      <div id="drawer-user-actions" style="display:none;flex-direction:column;gap:6px;">
+        <button type="button" id="drawer-link-dashboard" class="drawer-link">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          <span id="drawer-dashboard-label">Student Dashboard</span>
+        </button>
+        <button type="button" id="drawer-link-signout" class="drawer-link">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </nav>
+  </aside>
+
+  <div id="landing-view">
+  <!-- ==================== 2. HERO SECTION ==================== -->
+  <section id="hero" class="hero-section">
+    <div class="container hero-grid">
+      <div>
+        <div class="hero-overline hero-animate" style="--hero-delay: 0ms;">
+          <span class="hero-overline-rule" aria-hidden="true"></span>
+          <span>All-India UG Inter-College Quiz &bull; 2027</span>
+        </div>
+
+        <h1 class="hero-logo-title hero-animate" style="--hero-delay: 50ms;">
+          <span class="logo-out">OUT</span><span class="logo-smart">Smart</span>
+        </h1>
+        <div class="hero-byline hero-animate" style="--hero-delay: 80ms;">
+          <span>Quiz by NEXT IAS</span>
+        </div>
+
+        <p class="hero-tagline hero-animate" style="--hero-delay: 110ms;" id="hero-tagline-text">&ldquo;Where Raw Talent Meets Its True Potential.&rdquo;</p>
+
+        <p class="hero-desc hero-animate" style="--hero-delay: 140ms;">
+          An annual national quiz built for existing <strong>undergraduate (UG) college students across India</strong>.
+          Form a <strong>3-member team from your college</strong>, nominate 1 Team Captain, and compete from the written qualifier through the live national final.
+        </p>
+
+        <div class="hero-facts-bar hero-animate" style="--hero-delay: 170ms;">
+          <div class="hero-fact-cell">
+            <span class="hero-fact-label">Eligibility</span>
+            <span class="hero-fact-value">Current UG Students</span>
+          </div>
+          <div class="hero-fact-cell">
+            <span class="hero-fact-label">Squad Rule</span>
+            <span class="hero-fact-value">3 Members &bull; Same College</span>
+          </div>
+          <div class="hero-fact-cell">
+            <span class="hero-fact-label">Phase I Date</span>
+            <span class="hero-fact-value">31 Jan &bull; 11:30 AM</span>
+          </div>
+        </div>
+
+        <div class="hero-prize-strip hero-animate" style="--hero-delay: 200ms;" aria-label="Quiz Cash Prizes">
+          <span class="hero-prize-badge">Top 5 Cash Prizes</span>
+          <span class="hero-prize-item"><strong>1st:</strong> &#8377;1,00,000</span>
+          <span class="hero-prize-sep" aria-hidden="true"></span>
+          <span class="hero-prize-item"><strong>2nd:</strong> &#8377;50,000</span>
+          <span class="hero-prize-sep" aria-hidden="true"></span>
+          <span class="hero-prize-item"><strong>3rd:</strong> &#8377;25,000</span>
+          <span class="hero-prize-sep" aria-hidden="true"></span>
+          <span class="hero-prize-item"><strong>4th:</strong> &#8377;15,000</span>
+          <span class="hero-prize-sep" aria-hidden="true"></span>
+          <span class="hero-prize-item"><strong>5th:</strong> &#8377;10,000</span>
+        </div>
+
+        <div class="hero-cta-row hero-animate" style="--hero-delay: 230ms;">
+          <button type="button" id="btn-hero-register" class="btn btn-primary btn-lg">
+            <span>Register Your 3-Member Team</span>
+            <svg class="icon-arrow" viewBox="0 0 24 24" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </button>
+          <a href="#timeline" class="btn btn-ghost-light btn-lg">
+            <span>3-Phase Schedule</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Hero Right Official Competition Dossier Card -->
+      <div class="hero-card hero-animate" style="--hero-delay: 160ms;">
+        <div class="hero-countdown-mini" aria-label="Countdown to Phase I Qualifier">
+          <div class="hero-countdown-label">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span>Phase I Opens In</span>
+          </div>
+          <div class="hero-countdown-chips">
+            <div class="hero-cd-chip"><strong id="hero-cd-days">--</strong><span>Days</span></div>
+            <div class="hero-cd-chip"><strong id="hero-cd-hours">--</strong><span>Hrs</span></div>
+            <div class="hero-cd-chip"><strong id="hero-cd-mins">--</strong><span>Min</span></div>
+            <div class="hero-cd-chip"><strong id="hero-cd-secs">--</strong><span>Sec</span></div>
+          </div>
+        </div>
+
+        <div class="hero-card-eyebrow">Official Event Brief</div>
+        <h2 class="hero-card-title" id="hero-card-title">Schedule &amp; Team Portal</h2>
+        <p class="hero-card-sub" id="hero-card-sub">
+          Register your college squad or sign in with OTP to check shortlist and group status.
+        </p>
+
+        <div class="mini-steps">
+          <div class="mini-step">
+            <span class="mini-step-date">31 Jan</span>
+            <div><strong>Phase I Qualifier:</strong> 11:30 AM &ndash; 1:30 PM via Team Captain. Top 25 qualify.</div>
+          </div>
+          <div class="mini-step">
+            <span class="mini-step-date">6 Feb</span>
+            <div><strong>Phase II Semi-Finals:</strong> 5 Groups (A&ndash;E, 5 teams each) narrowing 15 &rarr; 10 &rarr; 5.</div>
+          </div>
+          <div class="mini-step">
+            <span class="mini-step-date">7 Feb</span>
+            <div><strong>Phase III Grand Final:</strong> Top 5 Finalists compete live for &#8377;2,00,000 in cash prizes.</div>
+          </div>
+        </div>
+
+        <button type="button" id="btn-hero-jump-form" class="btn btn-navy btn-block">
+          <span>Register Squad Now</span>
+          <svg class="icon-arrow" viewBox="0 0 24 24" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </button>
+
+        <div class="lookup-divider">
+          <label for="lookup-slug-input" style="display:block;margin-bottom:6px;font-size:12.5px;">
+            Look up a registered team by handle:
+          </label>
+          <form id="lookup-form" class="lookup-row" novalidate>
+            <input
+              type="text"
+              id="lookup-slug-input"
+              placeholder="e.g. chanakya_du"
+              aria-label="Team handle"
+              autocomplete="off"
+            />
+            <button type="submit" class="btn btn-outline btn-sm">Open</button>
+          </form>
+          <div style="margin-top:10px;font-size:12.5px;color:#5d6f85;">
+            Already registered?
+            <button type="button" id="btn-hero-signin" style="background:none;border:none;padding:0;color:#005ba5;font-weight:700;cursor:pointer;text-decoration:underline;font-family:inherit;font-size:12.5px;">
+              Sign In (OTP)
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 3. ELIGIBILITY & SQUAD CHARTER ==================== -->
+  <section id="properties" class="landing-section section-white">
+    <div class="container">
+      <div class="section-header-editorial">
+        <div>
+          <div class="section-index-row">
+            <span class="section-num">01 /</span>
+            <span class="section-label">Eligibility &amp; Format Rules</span>
+          </div>
+          <h2 class="section-title">Eligibility &amp; Team Composition Charter</h2>
+        </div>
+        <p class="section-subtitle">
+          Clear, uniform rules governing college squad formation, captaincy, and campus verification for OUT Smart 2027.
+        </p>
+      </div>
+
+      <div class="charter-layout">
+        <aside class="charter-ledger reveal-on-scroll" style="--stagger:0;">
+          <h3 class="charter-ledger-title">At a Glance &mdash; Entry Requirements</h3>
+          <div class="charter-ledger-rows">
+            <div class="charter-ledger-row">
+              <span>Eligible Degree</span>
+              <strong>Undergraduate (UG) Only</strong>
+            </div>
+            <div class="charter-ledger-row">
+              <span>Team Composition</span>
+              <strong>Exactly 3 Members</strong>
+            </div>
+            <div class="charter-ledger-row">
+              <span>Institution Rule</span>
+              <strong>All 3 From Same College</strong>
+            </div>
+            <div class="charter-ledger-row">
+              <span>Teams per Campus</span>
+              <strong>Unlimited Squads Allowed</strong>
+            </div>
+            <div class="charter-ledger-row">
+              <span>Team Lead</span>
+              <strong>1 Designated Team Captain</strong>
+            </div>
+            <div class="charter-ledger-row">
+              <span>Verification</span>
+              <strong>Mobile OTP + Valid College ID</strong>
+            </div>
+          </div>
+        </aside>
+
+        <div class="charter-rules-list">
+          <article class="charter-rule-item reveal-on-scroll" style="--stagger:0;">
+            <div class="charter-rule-idx">01</div>
+            <div>
+              <h3 class="prop-title">Undergraduate (UG) Students Only</h3>
+              <p class="prop-text">
+                Participation is open strictly to currently enrolled undergraduate students across recognized colleges and universities in India.
+              </p>
+            </div>
+          </article>
+
+          <article class="charter-rule-item reveal-on-scroll" style="--stagger:1;">
+            <div class="charter-rule-idx">02</div>
+            <div>
+              <h3 class="prop-title">3 Members &bull; Same College</h3>
+              <p class="prop-text">
+                Every team must consist of <strong>3 students from the same college</strong>. Multiple independent teams from the same institution are welcome to compete.
+              </p>
+            </div>
+          </article>
+
+          <article class="charter-rule-item reveal-on-scroll" style="--stagger:2;">
+            <div class="charter-rule-idx">03</div>
+            <div>
+              <h3 class="prop-title">1 Designated Team Captain</h3>
+              <p class="prop-text">
+                The student who registers the squad serves as Team Captain. The Captain&rsquo;s verified email and mobile number govern dashboard access and the Phase I submission.
+              </p>
+            </div>
+          </article>
+
+          <article class="charter-rule-item reveal-on-scroll" style="--stagger:3;">
+            <div class="charter-rule-idx">04</div>
+            <div>
+              <h3 class="prop-title">One Team per Student</h3>
+              <p class="prop-text">
+                Each student email and phone number may belong to at most one team across the competition. Captains can invite teammates via SMS, WhatsApp, or Email link.
+              </p>
+            </div>
+          </article>
+
+          <article class="charter-rule-item reveal-on-scroll" style="--stagger:4;">
+            <div class="charter-rule-idx">05</div>
+            <div>
+              <h3 class="prop-title">Three-Stage National Selection</h3>
+              <p class="prop-text">
+                Teams start in the Phase I Written Qualifier (31 Jan), advance to 5-group Phase II Semi-Finals (6 Feb), and conclude in the Grand Final (7 Feb).
+              </p>
+            </div>
+          </article>
+
+          <article class="charter-rule-item reveal-on-scroll" style="--stagger:5;">
+            <div class="charter-rule-idx">06</div>
+            <div>
+              <h3 class="prop-title">College ID &amp; Participation Certificates</h3>
+              <p class="prop-text">
+                Shortlisted squads must present valid UG college ID cards for verification. Official OUT Smart Participation Certificates are issued to registered participants.
+              </p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 4. EVENT TIMELINE & FORMAT (3 PHASES) ==================== -->
+  <section id="timeline" class="landing-section section-soft">
+    <div class="container">
+      <div class="section-header-editorial">
+        <div>
+          <div class="section-index-row">
+            <span class="section-num">02 /</span>
+            <span class="section-label">Schedule &amp; Qualification</span>
+          </div>
+          <h2 class="section-title">3-Phase Competition Roadmap</h2>
+        </div>
+        <p class="section-subtitle">
+          From the All-India Written Qualifier on 31 January to the 5-group Semi-Finals and Grand Final in February.
+        </p>
+      </div>
+
+      <!-- Single Unified Graphical Stage Roadmap -->
+      <div class="stage-roadmap reveal-on-scroll" role="region" aria-label="3-Phase Competition Roadmap Graphic">
+        <div class="stage-entry-bar">
+          <div class="stage-entry-left">
+            <span class="stage-entry-tag">Entry Gate</span>
+            <span class="stage-entry-text">3 UG Students &bull; Same College &bull; 1 Team Captain</span>
+          </div>
+          <div class="stage-funnel-pills" aria-label="Qualification Funnel">
+            <span>All Squads</span>
+            <span>&rarr;</span>
+            <span>25 Teams</span>
+            <span>&rarr;</span>
+            <span>15 &rarr; 10 &rarr; 5</span>
+            <span>&rarr;</span>
+            <strong>Top 5 Cash Winners</strong>
+          </div>
+        </div>
+
+        <div class="stage-metro-grid">
+          <!-- Stage 01 -->
+          <article class="stage-station">
+            <div class="stage-node-head">
+              <span class="stage-node-circle" aria-hidden="true">01</span>
+            </div>
+            <div class="stage-card-body">
+              <div class="stage-meta-row">
+                <span class="stage-phase-label">Phase I &bull; Qualifier</span>
+                <span class="stage-date-text">31st Jan &bull; 11:30 AM &ndash; 1:30 PM</span>
+              </div>
+              <h3 class="stage-title">Written Qualifier</h3>
+
+              <div class="stage-visual-metric">
+                <span class="stage-metric-label">Advancement Gate</span>
+                <div class="stage-cutoff-bar">
+                  <div class="stage-cutoff-track" aria-hidden="true">
+                    <div class="stage-cutoff-fill" style="width: 34%;"></div>
+                  </div>
+                  <span>Top 25 Qualify</span>
+                </div>
+              </div>
+
+              <ul class="stage-details-list">
+                <li><strong>Format:</strong> Written round taken via the designated <strong>Team Captain</strong>.</li>
+                <li><strong>Cutoff:</strong> Top <strong>25 teams</strong> advance to Phase II Semi-Finals.</li>
+              </ul>
+
+              <div class="stage-footnote">
+                <strong>Tie-Breaker:</strong> Higher accuracy on designated tie-breaker items, followed by earlier submission timestamp.
+              </div>
+            </div>
+          </article>
+
+          <!-- Stage 02 -->
+          <article class="stage-station">
+            <div class="stage-node-head">
+              <span class="stage-node-circle" aria-hidden="true">02</span>
+            </div>
+            <div class="stage-card-body">
+              <div class="stage-meta-row">
+                <span class="stage-phase-label">Phase II &bull; Knockout</span>
+                <span class="stage-date-text">6th February</span>
+              </div>
+              <h3 class="stage-title">Semi-Finals (5 Groups)</h3>
+
+              <div class="stage-visual-metric">
+                <span class="stage-metric-label">Group Split (5 &times; 5 = 25 Teams)</span>
+                <div class="stage-groups-grid" aria-label="Groups A through E, 5 teams each">
+                  <span class="stage-group-chip">A<small>5 teams</small></span>
+                  <span class="stage-group-chip">B<small>5 teams</small></span>
+                  <span class="stage-group-chip">C<small>5 teams</small></span>
+                  <span class="stage-group-chip">D<small>5 teams</small></span>
+                  <span class="stage-group-chip">E<small>5 teams</small></span>
+                </div>
+                <span class="stage-metric-label" style="margin-top:4px;">Elimination Progression</span>
+                <div class="stage-knockout-steps">
+                  <span class="stage-k-box">25</span>
+                  <span>&rarr;</span>
+                  <span class="stage-k-box">15</span>
+                  <span>&rarr;</span>
+                  <span class="stage-k-box">10</span>
+                  <span>&rarr;</span>
+                  <span class="stage-k-box final">5 Finalists</span>
+                </div>
+              </div>
+
+              <ul class="stage-details-list">
+                <li><strong>Format:</strong> 5 balanced groups (A&ndash;E) competing through multi-stage elimination.</li>
+              </ul>
+
+              <div class="stage-footnote">
+                Assigned group (A&ndash;E) appears inside your <strong>Student Dashboard</strong> once shortlisted.
+              </div>
+            </div>
+          </article>
+
+          <!-- Stage 03 -->
+          <article class="stage-station stage-station-final">
+            <div class="stage-node-head">
+              <span class="stage-node-circle" aria-hidden="true">03</span>
+            </div>
+            <div class="stage-card-body">
+              <div class="stage-meta-row">
+                <span class="stage-phase-label">Phase III &bull; Finale</span>
+                <span class="stage-date-text">7th February</span>
+              </div>
+              <h3 class="stage-title">Grand Final</h3>
+
+              <div class="stage-visual-metric">
+                <span class="stage-metric-label">Top 5 Finalists &bull; &#8377;2,00,000 Cash Pool</span>
+                <div class="stage-prize-chips">
+                  <span class="stage-prize-chip gold">1st &#8377;1L</span>
+                  <span class="stage-prize-chip">2nd &#8377;50k</span>
+                  <span class="stage-prize-chip">3rd &#8377;25k</span>
+                  <span class="stage-prize-chip">4th &#8377;15k</span>
+                  <span class="stage-prize-chip">5th &#8377;10k</span>
+                </div>
+              </div>
+
+              <ul class="stage-details-list">
+                <li><strong>Finalists:</strong> Top 5 squads battle live for national honours.</li>
+                <li><strong>Awards:</strong> Cash prizes, trophies &amp; <strong>Participation Certificates</strong>.</li>
+              </ul>
+
+              <div class="stage-footnote">
+                Registered participants download official <strong>Participation Certificates</strong> from the Student Dashboard.
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 5. PRIZES & RECOGNITION SECTION ==================== -->
+  <section id="prizes" class="landing-section section-white">
+    <div class="container">
+      <div class="section-header-editorial">
+        <div>
+          <div class="section-index-row">
+            <span class="section-num">03 /</span>
+            <span class="section-label">Prizes &amp; Honours</span>
+          </div>
+          <h2 class="section-title">&#8377;2,00,000 Cash Prize Pool (Top 5 Finalists)</h2>
+        </div>
+        <p class="section-subtitle">
+          All five Grand Finalist squads receive cash awards, NEXT IAS merit honours, and official certification.
+        </p>
+      </div>
+
+      <article class="prize-spotlight-card reveal-on-scroll" style="--stagger:0;">
+        <div class="prize-spotlight-left">
+          <span class="prize-tier-tag">1st Prize &bull; National Champion</span>
+          <h3 class="prize-title">OUT Smart Champion Squad</h3>
+          <div class="prize-spotlight-amount">&#8377;1,00,000 <small>(1 Lakh)</small></div>
+          <div class="prize-highlight">Grand Cash Prize + Championship Trophy</div>
+        </div>
+        <div class="prize-spotlight-right">
+          <ul class="prize-perks" style="border-top:none;padding-top:0;margin-top:0;">
+            <li><strong>&#8377;1,00,000 (1 Lakh)</strong> cash prize awarded to the Champion 3-member college squad</li>
+            <li>Highest-tier <strong>NEXT IAS Academic Scholarship</strong> privileges for all 3 undergraduate members</li>
+            <li>National OUT Smart Championship Trophy, Gold Medallions &amp; Winner Citations</li>
+          </ul>
+        </div>
+      </article>
+
+      <div class="prizes-tiers-grid">
+        <article class="prize-card reveal-on-scroll" style="--stagger:1;">
+          <div class="prize-rank-line">
+            <span class="prize-rank-num">2nd Prize &bull; Silver</span>
+            <span class="prize-highlight">Runner-Up Trophy</span>
+          </div>
+          <h3 class="prize-title">First Runner-Up Squad</h3>
+          <div class="prize-amount">&#8377;50,000</div>
+          <ul class="prize-perks">
+            <li>&#8377;50,000 cash award for the 3-member squad</li>
+            <li>NEXT IAS Merit Scholarship privileges for team members</li>
+            <li>Official Silver Medallions &amp; Runner-Up Certificates</li>
+          </ul>
+        </article>
+
+        <article class="prize-card reveal-on-scroll" style="--stagger:2;">
+          <div class="prize-rank-line">
+            <span class="prize-rank-num">3rd Prize &bull; Bronze</span>
+            <span class="prize-highlight">2nd Runner-Up Trophy</span>
+          </div>
+          <h3 class="prize-title">Second Runner-Up Squad</h3>
+          <div class="prize-amount">&#8377;25,000</div>
+          <ul class="prize-perks">
+            <li>&#8377;25,000 cash award for the 3-member squad</li>
+            <li>NEXT IAS Academic Merit Support &amp; Book Grants</li>
+            <li>Official Bronze Medallions &amp; Merit Certificates</li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="prizes-runnerup-grid">
+        <article class="prize-card prize-compact reveal-on-scroll" style="--stagger:1;">
+          <div class="prize-compact-head">
+            <div>
+              <span class="prize-rank-num">4th Prize &bull; Finalist</span>
+              <h3 class="prize-title" style="margin-top:4px;">4th Place Finalist Squad</h3>
+            </div>
+            <div style="text-align:right;">
+              <div class="prize-amount">&#8377;15,000</div>
+            </div>
+          </div>
+          <ul class="prize-perks">
+            <li>&#8377;15,000 cash award for the 3-member finalist squad</li>
+            <li>Grand Finalist Memento &amp; Merit Certificates</li>
+          </ul>
+        </article>
+
+        <article class="prize-card prize-compact reveal-on-scroll" style="--stagger:2;">
+          <div class="prize-compact-head">
+            <div>
+              <span class="prize-rank-num">5th Prize &bull; Finalist</span>
+              <h3 class="prize-title" style="margin-top:4px;">5th Place Finalist Squad</h3>
+            </div>
+            <div style="text-align:right;">
+              <div class="prize-amount">&#8377;10,000</div>
+            </div>
+          </div>
+          <ul class="prize-perks">
+            <li>&#8377;10,000 cash award for the 3-member finalist squad</li>
+            <li>Grand Finalist Memento &amp; Merit Certificates</li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="prize-bonus-bar reveal-on-scroll" style="--stagger:1;">
+        <div class="prize-bonus-left">
+          <div>
+            <strong style="color:#071f3a;font-size:15px;">Participation Certificates for Registered UG Squads</strong>
+            <div style="font-size:13.5px;color:#374a63;margin-top:3px;">
+              Every verified 3-member squad receives official <strong>OUT Smart &mdash; Quiz by NEXT IAS</strong> participation certification downloadable from the Student Dashboard.
+            </div>
+          </div>
+        </div>
+        <button type="button" id="btn-prizes-register" class="btn btn-primary">
+          <span>Register Your Team</span>
+          <svg class="icon-arrow" viewBox="0 0 24 24" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </button>
+      </div>
+    </div>
+  </section>
+  </div>
+
+  <!-- Dedicated Full-Page Workspace (Registration / Invite / Student Dashboard / Admin) -->
+  <section id="portal-page" class="portal-page-section" style="display:none;">
+    <div class="container">
+      <div id="portal-page-inner" class="portal-page-inner">
+        <div class="portal-breadcrumb">
+          <button type="button" id="btn-portal-back" class="btn btn-outline btn-sm">&larr; Back to Competition Home</button>
+          <span id="portal-page-label" class="modal-portal-label">OUT Smart &mdash; Registration &amp; Team Portal</span>
+        </div>
+        <div id="primary-panel" class="card" aria-live="polite">
+          <p style="color:#64748b;margin:0;">Loading OUT Smart portal...</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- App-Styled Co-Branded Footer -->
+  <footer class="slim-footer">
+    <div class="container">
+      <div class="slim-footer-inner">
+        <div class="footer-brand-block">
+          <div class="footer-brand-title">
+            <span><span class="logo-out">OUT</span><span class="logo-smart">Smart</span></span>
+            <span style="opacity:0.45;font-weight:400;">|</span>
+            <span style="font-size:12px;font-weight:700;color:#e8f1fb;letter-spacing:0.04em;text-transform:uppercase;">Quiz by NEXT IAS</span>
+          </div>
+          <div class="footer-brand-sub">&ldquo;Where Raw Talent Meets Its True Potential.&rdquo; &bull; All-India UG Inter-College Quiz</div>
+        </div>
+
+        <div class="footer-links-row">
+          <a href="#properties" class="footer-chip-link footer-nav-anchor">Eligibility</a>
+          <a href="#timeline" class="footer-chip-link footer-nav-anchor">Schedule</a>
+          <a href="#prizes" class="footer-chip-link footer-nav-anchor">Prizes</a>
+          <button type="button" id="btn-footer-signin" class="footer-chip-link">Sign In</button>
+          <button type="button" id="btn-footer-register" class="footer-chip-link cta">Register Squad &rarr;</button>
+        </div>
+      </div>
+
+      <div class="footer-bottom-meta">
+        <span>&copy; NEXT IAS &bull; All Rights Reserved</span>
+        <span>OUT Smart &mdash; Quiz by NEXT IAS &bull; Phase I: 31 Jan | Phase II: 6 Feb | Phase III: 7 Feb</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Mobile Bottom Action Bar (Left: Register Now | Right: Share Now) -->
+  <nav id="mobile-app-bar" class="mobile-app-bar" aria-label="Mobile Quick Actions">
+    <button type="button" id="mob-nav-register" class="mobile-dock-btn mobile-dock-register">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+      <span>Register Now</span>
+    </button>
+    <button type="button" id="mob-nav-share" class="mobile-dock-btn mobile-dock-share">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+      <span>Share Now</span>
+    </button>
+  </nav>
+
+  <!-- Share Sheet Modal (WhatsApp, Text/SMS, Email, Social Media) -->
+  <div id="share-modal" class="modal-backdrop share-backdrop" role="dialog" aria-modal="true" aria-labelledby="share-modal-title">
+    <div class="modal-dialog share-dialog">
+      <div class="modal-header">
+        <div>
+          <h3 id="share-modal-title" class="modal-title">Share OUT Smart &mdash; Quiz by NEXT IAS</h3>
+          <p class="card-subtitle" id="share-modal-sub" style="margin-top:2px;">Invite your college friends &amp; squads across channels.</p>
+        </div>
+        <button type="button" id="btn-share-close" class="modal-close" aria-label="Close share options">&times;</button>
+      </div>
+
+      <div class="share-url-preview-row">
+        <input type="text" id="share-url-preview" class="invite-link-input" readonly aria-label="Link to share" />
+        <button type="button" id="share-opt-copy" class="btn btn-navy btn-sm">Copy</button>
+      </div>
+
+      <div class="share-options-grid">
+        <a id="share-opt-whatsapp" href="#" target="_blank" rel="noopener noreferrer" class="share-option-card share-wa">
+          <span class="share-opt-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+          </span>
+          <span>WhatsApp</span>
+        </a>
+
+        <a id="share-opt-sms" href="#" class="share-option-card share-sms">
+          <span class="share-opt-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </span>
+          <span>Text / SMS</span>
+        </a>
+
+        <a id="share-opt-email" href="#" class="share-option-card share-email">
+          <span class="share-opt-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          </span>
+          <span>Email</span>
+        </a>
+
+        <a id="share-opt-x" href="#" target="_blank" rel="noopener noreferrer" class="share-option-card share-social">
+          <span class="share-opt-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M4 4l16 16"/><path d="M20 4L4 20"/></svg>
+          </span>
+          <span>X (Twitter)</span>
+        </a>
+
+        <a id="share-opt-linkedin" href="#" target="_blank" rel="noopener noreferrer" class="share-option-card share-social">
+          <span class="share-opt-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+          </span>
+          <span>LinkedIn</span>
+        </a>
+
+        <a id="share-opt-facebook" href="#" target="_blank" rel="noopener noreferrer" class="share-option-card share-social">
+          <span class="share-opt-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+          </span>
+          <span>Facebook</span>
+        </a>
+      </div>
+
+      <button type="button" id="share-opt-native" class="btn btn-outline btn-block" style="display:none;margin-top:12px;">
+        More Social &amp; Messaging Apps...
+      </button>
+    </div>
+  </div>
+
+  <!-- Student Sign-In Modal -->
+  <div id="signin-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="signin-modal-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <h3 id="signin-modal-title" class="modal-title">Sign In (OTP)</h3>
+          <p class="card-subtitle" style="margin-top:2px;">Sign in with your registered Email ID or 10-digit Mobile Number.</p>
+        </div>
+        <button type="button" id="btn-signin-close" class="modal-close" aria-label="Close sign in dialog">&times;</button>
+      </div>
+
+      <div id="signin-alert" class="alert" role="alert"></div>
+
+      <form id="signin-form" novalidate>
+        <div class="field" style="margin-bottom:12px;">
+          <label for="signin-identifier">Registered Email ID or 10-Digit Mobile<span class="req">*</span></label>
+          <input type="text" id="signin-identifier" placeholder="captain@college.edu or 9876543210" required />
+        </div>
+
+        <div id="signin-otp-step" style="display:none;margin-bottom:14px;">
+          <div class="field">
+            <label for="signin-otp-input">Enter 6-Digit Login OTP<span class="req">*</span></label>
+            <input type="text" id="signin-otp-input" maxlength="6" inputmode="numeric" placeholder="123456" style="letter-spacing:0.2em;text-align:center;font-weight:700;" />
+          </div>
+          <div id="signin-demo-note" class="demo-otp-note" style="display:none;margin-top:8px;"></div>
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="btn-signin-send-otp" class="btn btn-navy" style="flex:1;">
+            Send Login OTP
+          </button>
+          <button type="submit" id="btn-signin-verify" class="btn btn-primary" style="flex:1;display:none;">
+            Verify &amp; Sign In
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Server Boot Payload -->
+  <script id="boot-config" type="application/json"><?!= bootConfigJson ?></script>
+  <?!= include('Scripts'); ?>
+</body>
+</html>

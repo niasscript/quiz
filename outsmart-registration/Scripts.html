@@ -1,0 +1,3360 @@
+<script>
+(function () {
+  'use strict';
+
+  var bootEl = document.getElementById('boot-config');
+  var BOOT = JSON.parse(bootEl ? bootEl.textContent : '{}');
+
+  var SLUG_REGEX = /^[a-z0-9_-]{3,40}$/;
+  var EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+  var SESSION_STORAGE_KEY = 'outsmart_session_token';
+  var ADMIN_STORAGE_KEY = 'outsmart_admin_token';
+
+  var state = {
+    mode: 'create', // 'create' | 'invite' | 'not_found' | 'dashboard' | 'admin'
+    group: null,
+    notFoundSlug: '',
+    notFoundError: '',
+    submitting: false,
+    slugTimer: null,
+    slugManuallyEdited: false,
+    regStep: 1, // 1 = Register as Captain, 2 = Create Your Team
+    justCreatedSlug: '',
+    createDraft: {
+      fullName: '',
+      email: '',
+      phone: '',
+      college: '',
+      course: '',
+      stream: '',
+      year: '',
+      groupName: '',
+      groupSlug: '',
+      ugConfirmed: false
+    },
+    sessionToken: '',
+    adminToken: '',
+    dashboard: null,
+    adminDashboard: null,
+    adminTab: 'teams', // 'teams' | 'participants' | 'colleges'
+    adminFilters: { q: '', college: '', stage: '', group: '' },
+    countdownTimer: null,
+    dashTeams: [],
+    dashTeamsLoaded: false,
+    phoneOtp: {
+      create: { verifiedPhone: '', otpToken: '', sentPhone: '', demoOtp: '' },
+      join: { verifiedPhone: '', otpToken: '', sentPhone: '', demoOtp: '' }
+    },
+    slugCheck: {
+      checking: false,
+      valid: false,
+      available: false,
+      slug: '',
+      message: 'Choose a unique handle (min 3 chars: a-z, 0-9, -, _).'
+    }
+  };
+
+  // ==================== INITIALIZATION ====================
+
+  document.addEventListener('DOMContentLoaded', function () {
+    initLogoIfConfigured();
+    if (BOOT.tagline) {
+      var tagEl = document.getElementById('hero-tagline-text');
+      if (tagEl) tagEl.textContent = '\u201C' + BOOT.tagline + '\u201D';
+    }
+    bindGlobalEvents();
+    initLandingUIEnhancements();
+    initHeroCountdown();
+    restoreSessionIfPresent();
+    restoreAdminSessionIfPresent();
+
+    if (BOOT.isInviteMode) {
+      if (BOOT.initialGroup && BOOT.initialGroup.found) {
+        state.mode = 'invite';
+        state.group = BOOT.initialGroup;
+      } else {
+        state.mode = 'not_found';
+        state.notFoundSlug = BOOT.joinSlug || '';
+        state.notFoundError = (BOOT.initialGroup && BOOT.initialGroup.error)
+          ? BOOT.initialGroup.error
+          : 'We could not find a team with that handle.';
+      }
+      render();
+      updateHeroForInvite();
+      showPortalPage('Team Roster & Invite');
+    } else if (BOOT.isAdminMode) {
+      state.mode = 'admin_login';
+      render();
+      showPortalPage('OUT Smart — Admin Sign In');
+    } else if (BOOT.isRegisterView) {
+      state.mode = 'create';
+      render();
+      showPortalPage('OUT Smart — 3-Member UG Team Registration');
+    } else {
+      state.mode = 'create';
+      render();
+      showLandingPage();
+    }
+  });
+
+  function showLandingPage(scrollToId) {
+    var landing = document.getElementById('landing-view');
+    var portal = document.getElementById('portal-page');
+    if (landing) landing.style.display = 'block';
+    if (portal) portal.style.display = 'none';
+    document.body.classList.remove('is-portal-page');
+    setActiveMobileTab(scrollToId || 'hero');
+
+    if (scrollToId) {
+      var el = document.getElementById(scrollToId);
+      if (el && typeof el.scrollIntoView === 'function') {
+        setTimeout(function () { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 30);
+      }
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+
+  function showPortalPage(customLabel) {
+    var landing = document.getElementById('landing-view');
+    var portal = document.getElementById('portal-page');
+    var labelEl = document.getElementById('portal-page-label');
+    if (landing) landing.style.display = 'none';
+    if (portal) portal.style.display = 'block';
+    document.body.classList.add('is-portal-page');
+    if (labelEl) labelEl.textContent = customLabel || getPortalPageTitle();
+    setActiveMobileTab('register');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function setActiveMobileTab(sectionKey) {
+    var deskLinks = document.querySelectorAll('.nav-links .nav-link');
+    for (var j = 0; j < deskLinks.length; j++) {
+      var lnk = deskLinks[j];
+      var href = lnk.getAttribute('href') || '';
+      var key = lnk.id === 'nav-register-link' ? 'register' : href.replace('#', '');
+      lnk.classList.toggle('active', key === sectionKey);
+    }
+  }
+
+  function openMobileDrawer() {
+    var drawer = document.getElementById('mobile-drawer');
+    var backdrop = document.getElementById('mobile-drawer-backdrop');
+    var toggleBtn = document.getElementById('btn-mobile-menu');
+    if (drawer) drawer.classList.add('open');
+    if (backdrop) backdrop.classList.add('open');
+    if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'true');
+  }
+
+  function closeMobileDrawer() {
+    var drawer = document.getElementById('mobile-drawer');
+    var backdrop = document.getElementById('mobile-drawer-backdrop');
+    var toggleBtn = document.getElementById('btn-mobile-menu');
+    if (drawer) drawer.classList.remove('open');
+    if (backdrop) backdrop.classList.remove('open');
+    if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'false');
+  }
+
+  function openShareModal() {
+    var modal = document.getElementById('share-modal');
+    if (!modal) return;
+
+    var shareUrl = resolveAppBaseUrl();
+    var shareTitle = BOOT.programName || 'OUT Smart — Quiz by NEXT IAS';
+    var shareText = 'Register your 3-member UG college squad for ' + shareTitle + ' and compete for prizes up to ₹1,00,000!';
+    var subText = 'Invite college friends & squads across WhatsApp, Text, Email, and Social Media.';
+
+    if (state.mode === 'invite' && state.group && state.group.slug) {
+      shareUrl = resolveInviteUrl(state.group);
+      shareText = 'Join my ' + shareTitle + ' team "' + state.group.groupName + '" (' + state.group.primaryCollege + ')! Verify your mobile OTP & join here:';
+      subText = 'Sharing invite link for Team "' + state.group.groupName + '" (@' + state.group.slug + ').';
+    }
+
+    var subEl = document.getElementById('share-modal-sub');
+    var urlInput = document.getElementById('share-url-preview');
+    if (subEl) subEl.textContent = subText;
+    if (urlInput) urlInput.value = shareUrl;
+
+    var fullBody = shareText + ' ' + shareUrl;
+    var waEl = document.getElementById('share-opt-whatsapp');
+    var smsEl = document.getElementById('share-opt-sms');
+    var emailEl = document.getElementById('share-opt-email');
+    var xEl = document.getElementById('share-opt-x');
+    var liEl = document.getElementById('share-opt-linkedin');
+    var fbEl = document.getElementById('share-opt-facebook');
+    var nativeBtn = document.getElementById('share-opt-native');
+
+    if (waEl) waEl.href = 'https://wa.me/?text=' + encodeURIComponent(fullBody);
+    if (smsEl) smsEl.href = 'sms:?body=' + encodeURIComponent(fullBody);
+    if (emailEl) {
+      emailEl.href = 'mailto:?subject=' + encodeURIComponent(shareTitle + ' — Team Invite') +
+        '&body=' + encodeURIComponent(shareText + '\n\n' + shareUrl);
+    }
+    if (xEl) xEl.href = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(shareText) + '&url=' + encodeURIComponent(shareUrl);
+    if (liEl) liEl.href = 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(shareUrl);
+    if (fbEl) fbEl.href = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(shareUrl);
+
+    if (nativeBtn) {
+      if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+        nativeBtn.style.display = 'inline-flex';
+        nativeBtn.onclick = function () {
+          navigator.share({ title: shareTitle, text: shareText, url: shareUrl }).catch(function () {});
+        };
+      } else {
+        nativeBtn.style.display = 'none';
+      }
+    }
+
+    modal.classList.add('open');
+  }
+
+  function closeShareModal() {
+    var modal = document.getElementById('share-modal');
+    if (modal) modal.classList.remove('open');
+  }
+
+  function initHeroCountdown() {
+    var targetIso = BOOT.phase1DatetimeIso || '2027-01-31T11:30:00+05:30';
+    var targetMs = new Date(targetIso).getTime();
+
+    function updateHeroClock() {
+      var dEl = document.getElementById('hero-cd-days');
+      var hEl = document.getElementById('hero-cd-hours');
+      var mEl = document.getElementById('hero-cd-mins');
+      var sEl = document.getElementById('hero-cd-secs');
+      if (!dEl || !hEl || !mEl || !sEl) return;
+
+      var diff = Math.max(0, targetMs - Date.now());
+      var days = Math.floor(diff / 86400000);
+      var hours = Math.floor((diff % 86400000) / 3600000);
+      var mins = Math.floor((diff % 3600000) / 60000);
+      var secs = Math.floor((diff % 60000) / 1000);
+
+      dEl.textContent = String(days);
+      hEl.textContent = (hours < 10 ? '0' : '') + hours;
+      mEl.textContent = (mins < 10 ? '0' : '') + mins;
+      sEl.textContent = (secs < 10 ? '0' : '') + secs;
+    }
+
+    updateHeroClock();
+    setInterval(updateHeroClock, 1000);
+  }
+
+  function initLandingUIEnhancements() {
+    // Bind footer & mobile dock actions
+    var footerReg = document.getElementById('btn-footer-register');
+    if (footerReg) {
+      footerReg.addEventListener('click', function () {
+        switchToCreateMode();
+      });
+    }
+    var footerSignIn = document.getElementById('btn-footer-signin');
+    if (footerSignIn) {
+      footerSignIn.addEventListener('click', openSignInModal);
+    }
+    var mobReg = document.getElementById('mob-nav-register');
+    if (mobReg) {
+      mobReg.addEventListener('click', function () {
+        switchToCreateMode();
+      });
+    }
+    var mobShare = document.getElementById('mob-nav-share');
+    if (mobShare) {
+      mobShare.addEventListener('click', function () {
+        openShareModal();
+      });
+    }
+
+    // Hamburger Drawer bindings
+    var menuToggle = document.getElementById('btn-mobile-menu');
+    var drawerClose = document.getElementById('btn-drawer-close');
+    var drawerBackdrop = document.getElementById('mobile-drawer-backdrop');
+    if (menuToggle) menuToggle.addEventListener('click', openMobileDrawer);
+    if (drawerClose) drawerClose.addEventListener('click', closeMobileDrawer);
+    if (drawerBackdrop) drawerBackdrop.addEventListener('click', closeMobileDrawer);
+
+    var drawerReg = document.getElementById('drawer-link-register');
+    if (drawerReg) {
+      drawerReg.addEventListener('click', function () {
+        closeMobileDrawer();
+        switchToCreateMode();
+      });
+    }
+    var drawerShare = document.getElementById('drawer-link-share');
+    if (drawerShare) {
+      drawerShare.addEventListener('click', function () {
+        closeMobileDrawer();
+        openShareModal();
+      });
+    }
+    var drawerSignIn = document.getElementById('drawer-link-signin');
+    if (drawerSignIn) {
+      drawerSignIn.addEventListener('click', function () {
+        closeMobileDrawer();
+        openSignInModal();
+      });
+    }
+    var drawerDash = document.getElementById('drawer-link-dashboard');
+    if (drawerDash) {
+      drawerDash.addEventListener('click', function () {
+        closeMobileDrawer();
+        openDashboardView();
+      });
+    }
+    var drawerSignOut = document.getElementById('drawer-link-signout');
+    if (drawerSignOut) {
+      drawerSignOut.addEventListener('click', function () {
+        closeMobileDrawer();
+        handleSignOut();
+      });
+    }
+
+    // Share modal bindings
+    var shareModal = document.getElementById('share-modal');
+    var shareClose = document.getElementById('btn-share-close');
+    var shareCopy = document.getElementById('share-opt-copy');
+    if (shareClose) shareClose.addEventListener('click', closeShareModal);
+    if (shareModal) {
+      shareModal.addEventListener('click', function (e) {
+        if (e.target === shareModal) closeShareModal();
+      });
+    }
+    if (shareCopy) {
+      shareCopy.addEventListener('click', function () {
+        var inp = document.getElementById('share-url-preview');
+        if (inp && inp.value) copyTextToClipboard(inp.value);
+      });
+    }
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        closeMobileDrawer();
+        closeShareModal();
+      }
+    });
+
+    var jumpAnchors = document.querySelectorAll('.footer-nav-anchor, .drawer-link[data-drawer-section]');
+    for (var i = 0; i < jumpAnchors.length; i++) {
+      (function (el) {
+        el.addEventListener('click', function (e) {
+          var href = el.getAttribute('href') || '';
+          if (href.charAt(0) !== '#') return;
+          var targetId = href.slice(1);
+          var portal = document.getElementById('portal-page');
+          closeMobileDrawer();
+          setActiveMobileTab(targetId);
+          if (portal && portal.style.display !== 'none') {
+            e.preventDefault();
+            updateUrlParam({});
+            showLandingPage(targetId);
+          }
+        });
+      })(jumpAnchors[i]);
+    }
+
+    // Scroll reveal for eligibility, phases, and prizes cards
+    var revealEls = document.querySelectorAll('.reveal-on-scroll');
+    if (typeof IntersectionObserver !== 'undefined' && revealEls.length) {
+      var observer = new IntersectionObserver(function (entries) {
+        for (var k = 0; k < entries.length; k++) {
+          if (entries[k].isIntersecting) {
+            entries[k].target.classList.add('is-visible');
+            observer.unobserve(entries[k].target);
+          }
+        }
+      }, { threshold: 0.12, rootMargin: '0px 0px -30px 0px' });
+      for (var m = 0; m < revealEls.length; m++) {
+        observer.observe(revealEls[m]);
+      }
+    } else {
+      for (var n = 0; n < revealEls.length; n++) {
+        revealEls[n].classList.add('is-visible');
+      }
+    }
+
+    // Sticky header elevation & active section highlight on scroll
+    var headerEl = document.querySelector('.site-header');
+    var sectionIds = ['hero', 'properties', 'timeline', 'prizes'];
+    window.addEventListener('scroll', function () {
+      if (headerEl) {
+        headerEl.classList.toggle('is-scrolled', window.scrollY > 12);
+      }
+      var portal = document.getElementById('portal-page');
+      if (portal && portal.style.display !== 'none') return;
+      var current = 'hero';
+      var scrollTop = window.scrollY + 140;
+      for (var s = 0; s < sectionIds.length; s++) {
+        var sec = document.getElementById(sectionIds[s]);
+        if (sec && sec.offsetTop <= scrollTop) {
+          current = sectionIds[s];
+        }
+      }
+      setActiveMobileTab(current);
+    }, { passive: true });
+  }
+
+  function getPortalPageTitle() {
+    if (state.mode === 'admin') return 'OUT Smart — Admin Dashboard';
+    if (state.mode === 'admin_login') return 'OUT Smart — Admin Sign In';
+    if (state.mode === 'dashboard') return 'OUT Smart — Student / Captain Dashboard';
+    if (state.mode === 'invite' && state.group) {
+      return state.justCreatedSlug === state.group.slug
+        ? ('Step 3: Invite Teammates — ' + state.group.groupName)
+        : ('Team Roster — ' + state.group.groupName);
+    }
+    if (state.mode === 'not_found') return 'Team Lookup';
+    if (state.mode === 'create' && state.regStep === 2) return 'Step 2: Create Your Team — OUT Smart';
+    return 'Step 1: Register as Captain — OUT Smart';
+  }
+
+  function scrollToRegisterSection() {
+    showPortalPage();
+  }
+
+  function updateHeroForInvite() {
+    var heroCardTitle = document.getElementById('hero-card-title');
+    var heroCardSub = document.getElementById('hero-card-sub');
+    var jumpBtn = document.getElementById('btn-hero-jump-form');
+    if (state.mode === 'invite' && state.group) {
+      if (heroCardTitle) heroCardTitle.textContent = 'Invited to Join: ' + state.group.groupName;
+      if (heroCardSub) {
+        heroCardSub.innerHTML = 'Handle <strong>@' + escapeHtml(state.group.slug) + '</strong> &bull; Current Roster: <strong>' +
+          escapeHtml(state.group.memberCount) + '/3</strong> (' + escapeHtml(state.group.status) + ')';
+      }
+      if (jumpBtn) jumpBtn.textContent = state.group.isLocked ? 'View Confirmed Team Card' : 'Jump to Join Team Form';
+    }
+  }
+
+  function initLogoIfConfigured() {
+    if (!BOOT.logoUrl) return;
+    var container = document.getElementById('header-logo-container');
+    if (!container) return;
+    var fallbackHtml = container.innerHTML;
+    var img = document.createElement('img');
+    img.src = BOOT.logoUrl;
+    img.alt = 'NEXT IAS Logo';
+    img.className = 'nextias-logo-img';
+    img.referrerPolicy = 'no-referrer';
+    img.onerror = function () {
+      container.innerHTML = fallbackHtml;
+    };
+    container.innerHTML = '';
+    container.appendChild(img);
+  }
+
+  function bindGlobalEvents() {
+    var brandHomeLink = document.getElementById('brand-home-link');
+    if (brandHomeLink) {
+      brandHomeLink.addEventListener('click', function (e) {
+        e.preventDefault();
+        updateUrlParam({});
+        showLandingPage('hero');
+      });
+    }
+
+    var backHomeBtn = document.getElementById('btn-portal-back');
+    if (backHomeBtn) {
+      backHomeBtn.addEventListener('click', function () {
+        updateUrlParam({});
+        showLandingPage();
+      });
+    }
+
+    var sectionLinks = document.querySelectorAll('.nav-link[href^="#"]');
+    for (var i = 0; i < sectionLinks.length; i++) {
+      (function (lnk) {
+        if (lnk.id === 'nav-register-link') return;
+        lnk.addEventListener('click', function (e) {
+          var targetId = lnk.getAttribute('href').slice(1);
+          var portal = document.getElementById('portal-page');
+          if (portal && portal.style.display !== 'none') {
+            e.preventDefault();
+            updateUrlParam({});
+            showLandingPage(targetId);
+          }
+        });
+      })(sectionLinks[i]);
+    }
+
+    var navRegLink = document.getElementById('nav-register-link');
+    if (navRegLink) {
+      navRegLink.addEventListener('click', function (e) {
+        e.preventDefault();
+        switchToCreateMode();
+      });
+    }
+
+    var heroRegisterBtn = document.getElementById('btn-hero-register');
+    if (heroRegisterBtn) {
+      heroRegisterBtn.addEventListener('click', function () {
+        switchToCreateMode();
+      });
+    }
+
+    var heroJumpBtn = document.getElementById('btn-hero-jump-form');
+    if (heroJumpBtn) {
+      heroJumpBtn.addEventListener('click', function () {
+        if (state.mode === 'invite' && state.group) {
+          showPortalPage();
+        } else {
+          switchToCreateMode();
+        }
+      });
+    }
+
+    var prizesRegBtn = document.getElementById('btn-prizes-register');
+    if (prizesRegBtn) {
+      prizesRegBtn.addEventListener('click', function () {
+        switchToCreateMode();
+      });
+    }
+
+    var newTeamBtn = document.getElementById('btn-header-new-team');
+    if (newTeamBtn) {
+      newTeamBtn.addEventListener('click', function () {
+        switchToCreateMode();
+      });
+    }
+
+    var signInHeaderBtn = document.getElementById('btn-header-signin');
+    if (signInHeaderBtn) {
+      signInHeaderBtn.addEventListener('click', openSignInModal);
+    }
+
+    var signInHeroBtn = document.getElementById('btn-hero-signin');
+    if (signInHeroBtn) {
+      signInHeroBtn.addEventListener('click', openSignInModal);
+    }
+
+    var dashHeaderBtn = document.getElementById('btn-header-dashboard');
+    if (dashHeaderBtn) {
+      dashHeaderBtn.addEventListener('click', function () {
+        openDashboardView();
+      });
+    }
+
+    var signOutBtn = document.getElementById('btn-header-signout');
+    if (signOutBtn) {
+      signOutBtn.addEventListener('click', handleSignOut);
+    }
+
+    bindSignInModalEvents();
+
+    var lookupForm = document.getElementById('lookup-form');
+    if (lookupForm) {
+      lookupForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var input = document.getElementById('lookup-slug-input');
+        var raw = input ? input.value.trim().toLowerCase() : '';
+        if (!raw) {
+          showToast('Enter a team handle to look up.');
+          return;
+        }
+        openGroupBySlug(raw);
+      });
+    }
+  }
+
+  function switchToCreateMode() {
+    state.mode = 'create';
+    state.regStep = 1;
+    state.justCreatedSlug = '';
+    state.group = null;
+    state.slugManuallyEdited = false;
+    state.createDraft = {
+      fullName: '',
+      email: '',
+      phone: '',
+      college: '',
+      course: '',
+      stream: '',
+      year: '',
+      groupName: '',
+      groupSlug: '',
+      ugConfirmed: false
+    };
+    state.slugCheck = {
+      checking: false,
+      valid: false,
+      available: false,
+      slug: '',
+      message: 'Choose a unique handle (min 3 chars: a-z, 0-9, -, _).'
+    };
+    updateUrlParam({ view: 'register' });
+    resetHeroCard();
+    render();
+    showPortalPage('Step 1: Register as Captain — OUT Smart');
+  }
+
+  function resetHeroCard() {
+    var heroCardTitle = document.getElementById('hero-card-title');
+    var heroCardSub = document.getElementById('hero-card-sub');
+    var jumpBtn = document.getElementById('btn-hero-jump-form');
+    if (heroCardTitle) heroCardTitle.textContent = 'Quick Team Checklist & Lookup';
+    if (heroCardSub) heroCardSub.innerHTML = 'Complete all 3 slots to transition your team from <strong>INCOMPLETE</strong> to <strong>READY</strong>.';
+    if (jumpBtn) jumpBtn.textContent = 'Go to Registration Form';
+  }
+
+  function openGroupBySlug(slug) {
+    var panel = document.getElementById('primary-panel');
+    if (panel) {
+      panel.innerHTML = '<div style="display:flex;align-items:center;gap:10px;color:#475569;"><span class="spinner spinner-dark"></span> Loading team "@' + escapeHtml(slug) + '"...</div>';
+    }
+    showPortalPage('Loading Team @' + slug + '...');
+    google.script.run
+      .withSuccessHandler(function (res) {
+        if (res && res.found) {
+          state.mode = 'invite';
+          state.group = res;
+          updateUrlHistory(res.slug);
+        } else {
+          state.mode = 'not_found';
+          state.notFoundSlug = slug;
+          state.notFoundError = (res && res.error) ? res.error : 'Team not found.';
+          updateUrlHistory(slug);
+        }
+        render();
+        updateHeroForInvite();
+        scrollToRegisterSection();
+      })
+      .withFailureHandler(function (err) {
+        state.mode = 'not_found';
+        state.notFoundSlug = slug;
+        state.notFoundError = (err && err.message) ? err.message : 'Unable to fetch team details.';
+        render();
+      })
+      .getGroupDetails(slug);
+  }
+
+  function updateUrlParam(paramsObj) {
+    try {
+      if (typeof google !== 'undefined' && google.script && google.script.history) {
+        google.script.history.replace(null, paramsObj || {}, '');
+      }
+    } catch (e) {
+      // Ignore outside GAS history API
+    }
+  }
+
+  function updateUrlHistory(slug) {
+    updateUrlParam(slug ? { join: slug } : {});
+  }
+
+  // ==================== RENDER DISPATCHER ====================
+
+  function render() {
+    var panel = document.getElementById('primary-panel');
+    if (!panel) return;
+
+    if (state.countdownTimer) {
+      clearInterval(state.countdownTimer);
+      state.countdownTimer = null;
+    }
+
+    updateHeaderAuthUI();
+
+    var portalInner = document.getElementById('portal-page-inner');
+    if (portalInner) {
+      portalInner.classList.toggle('admin-wide', state.mode === 'admin');
+    }
+
+    if (state.mode === 'admin' && state.adminDashboard) {
+      panel.innerHTML = buildAdminDashboardHtml(state.adminDashboard);
+      bindAdminDashboardEvents(state.adminDashboard);
+    } else if (state.mode === 'admin_login') {
+      panel.innerHTML = buildAdminLoginHtml();
+      bindAdminLoginEvents();
+    } else if (state.mode === 'dashboard' && state.dashboard) {
+      panel.innerHTML = buildDashboardHtml(state.dashboard);
+      bindDashboardEvents(state.dashboard);
+    } else if (state.mode === 'create') {
+      panel.innerHTML = buildCreateTeamHtml();
+      bindCreateTeamEvents();
+    } else if (state.mode === 'invite' && state.group) {
+      panel.innerHTML = buildInviteViewHtml(state.group);
+      bindInviteViewEvents(state.group);
+    } else {
+      panel.innerHTML = buildNotFoundHtml();
+      bindNotFoundEvents();
+    }
+
+    var labelEl = document.getElementById('portal-page-label');
+    if (labelEl) labelEl.textContent = getPortalPageTitle();
+  }
+
+  // ==================== VIEW 1: 3-STEP WIZARD (CAPTAIN -> TEAM -> INVITE) ====================
+
+  function buildRegWizardBarHtml(activeStep) {
+    var steps = [
+      { num: 1, title: 'Register as Captain', sub: 'OTP & College Details' },
+      { num: 2, title: 'Create Your Team', sub: 'Team Name & @Handle' },
+      { num: 3, title: 'Invite Teammates', sub: 'Share Link (2/3 & 3/3)' }
+    ];
+    return '<div class="reg-wizard-bar" aria-label="Team Registration Steps">' + steps.map(function (st) {
+      var cls = st.num < activeStep ? 'done' : (st.num === activeStep ? 'active' : '');
+      var badge = st.num < activeStep ? '&#10003;' : String(st.num);
+      return [
+        '<div class="reg-wizard-step ' + cls + '">',
+          '<span class="reg-wizard-num">' + badge + '</span>',
+          '<span class="reg-wizard-meta">',
+            '<span>' + escapeHtml(st.title) + '</span>',
+            '<small>' + escapeHtml(st.sub) + '</small>',
+          '</span>',
+        '</div>'
+      ].join('');
+    }).join('') + '</div>';
+  }
+
+  function buildCreateTeamHtml() {
+    if (state.regStep === 2) {
+      var d = state.createDraft || {};
+      var base = resolveAppBaseUrl();
+      var sep = base.indexOf('?') === -1 ? '?join=' : '&join=';
+      var previewUrl = base + sep + (d.groupSlug || '<handle>');
+
+      return [
+        buildRegWizardBarHtml(2),
+        '<div class="card-header">',
+          '<div>',
+            '<h2 class="card-title">Step 2: Create Your Team</h2>',
+            '<p class="card-subtitle">Choose your Team Name and unique @handle to generate your shareable teammate invite link.</p>',
+          '</div>',
+          '<span class="status-pill incomplete">Step 2 of 3 &bull; Team Setup</span>',
+        '</div>',
+
+        '<div id="create-alert" class="alert" role="alert"></div>',
+
+        '<div class="captain-summary-card">',
+          '<div class="captain-summary-info">',
+            '<strong>Captain Verified: ' + escapeHtml(d.fullName) + ' (+91-' + escapeHtml(d.phone) + ' &#10003;)</strong>',
+            '<span>' + escapeHtml(d.college) + ' &bull; ' + escapeHtml(d.course) + ' (' + escapeHtml(d.stream) + ', ' + escapeHtml(d.year) + ')</span>',
+          '</div>',
+          '<button type="button" id="btn-back-to-captain" class="btn btn-outline btn-sm">&larr; Edit Captain</button>',
+        '</div>',
+
+        '<form id="create-team-step2-form" novalidate>',
+          '<div class="section-heading"><span class="step-num">2</span> Team Identity &amp; Invite Link</div>',
+          '<div class="form-grid">',
+            '<div class="field">',
+              '<label for="create-groupName">Team Name<span class="req">*</span></label>',
+              '<input type="text" id="create-groupName" name="groupName" maxlength="80" placeholder="e.g. Team Chanakya" value="' + escapeHtml(d.groupName || '') + '" required />',
+            '</div>',
+
+            '<div class="field">',
+              '<label for="create-groupSlug">Unique Team Handle<span class="req">*</span></label>',
+              '<div class="slug-input-wrap">',
+                '<span class="slug-prefix">@</span>',
+                '<input type="text" id="create-groupSlug" name="groupSlug" maxlength="40" placeholder="team_chanakya" value="' + escapeHtml(d.groupSlug || '') + '" autocomplete="off" required />',
+              '</div>',
+              '<div id="slug-status-msg" class="slug-status">' + escapeHtml(state.slugCheck.message) + '</div>',
+            '</div>',
+
+            '<div class="field field-full">',
+              '<div class="invite-preview-url"><strong>Your Shareable Teammate Invite Link:</strong> <span id="slug-url-preview">' + escapeHtml(previewUrl) + '</span></div>',
+            '</div>',
+          '</div>',
+
+          '<label class="checkbox-row" for="create-ugConfirmed">',
+            '<input type="checkbox" id="create-ugConfirmed"' + (d.ugConfirmed ? ' checked' : '') + ' required />',
+            '<span>I confirm all 3 teammates are existing <strong>undergraduate (UG)</strong> students from <strong>' + escapeHtml(d.college || 'the same college') + '</strong>, and each teammate will verify their mobile via OTP when joining.</span>',
+          '</label>',
+
+          '<div class="wizard-action-row">',
+            '<button type="button" id="btn-step2-prev" class="btn btn-outline">&larr; Back to Captain Details</button>',
+            '<button type="submit" id="btn-create-submit" class="btn btn-primary btn-lg">',
+              'Create Team &amp; Invite Teammates &rarr;',
+            '</button>',
+          '</div>',
+        '</form>'
+      ].join('');
+    }
+
+    // Step 1: Register as Captain
+    return [
+      buildRegWizardBarHtml(1),
+      '<div class="card-header">',
+        '<div>',
+          '<h2 class="card-title">Step 1: Register as Team Captain</h2>',
+          '<p class="card-subtitle">Verify your mobile via OTP and enter your UG college &amp; course details first. Next, you\'ll create your team and invite 2 teammates from the same college.</p>',
+        '</div>',
+        '<span class="status-pill incomplete">Step 1 of 3 &bull; Captain</span>',
+      '</div>',
+
+      '<div id="create-alert" class="alert" role="alert"></div>',
+
+      '<form id="create-captain-step1-form" novalidate>',
+        '<div class="member-subbox captain-box" style="margin-top:0;">',
+          '<div class="member-subbox-header">',
+            '<h3 class="member-subbox-title"><span class="step-num">1</span> Captain Details (Mobile OTP + College &amp; Course)</h3>',
+            '<span class="status-pill incomplete">OTP Verification Required</span>',
+          '</div>',
+          buildMemberFieldsHtml('create', {
+            collegeHint: 'Your college becomes the locked college for your entire 3-member squad.'
+          }),
+        '</div>',
+
+        '<div style="margin-top:20px;">',
+          '<button type="submit" id="btn-captain-next" class="btn btn-primary btn-block">',
+            'Continue to Create Your Team &rarr;',
+          '</button>',
+        '</div>',
+      '</form>'
+    ].join('');
+  }
+
+  function restoreDraftToCreateInputs() {
+    var d = state.createDraft || {};
+    var setVal = function (id, val) {
+      var el = document.getElementById(id);
+      if (el && val) el.value = val;
+    };
+    setVal('create-fullName', d.fullName);
+    setVal('create-email', d.email);
+    setVal('create-phone', d.phone);
+    setVal('create-college', d.college);
+    setVal('create-course', d.course);
+    setVal('create-stream', d.stream);
+    setVal('create-year', d.year);
+  }
+
+  function bindCreateTeamEvents() {
+    if (state.regStep === 1) {
+      var step1Form = document.getElementById('create-captain-step1-form');
+      restoreDraftToCreateInputs();
+      initCollegeAutocomplete('create');
+      initCourseAutocomplete('create');
+      bindPhoneOtpEvents('create');
+      prefillSignedInProfileIfTeamless('create');
+
+      if (step1Form) {
+        step1Form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          handleCaptainStep1Next();
+        });
+      }
+      return;
+    }
+
+    // Step 2: Create Team
+    var step2Form = document.getElementById('create-team-step2-form');
+    var groupNameInput = document.getElementById('create-groupName');
+    var slugInput = document.getElementById('create-groupSlug');
+    var backBtn = document.getElementById('btn-back-to-captain');
+    var prevBtn = document.getElementById('btn-step2-prev');
+
+    var goBackToCaptain = function () {
+      state.createDraft.groupName = getValue('create-groupName');
+      state.createDraft.groupSlug = getValue('create-groupSlug').toLowerCase();
+      var ugChk = document.getElementById('create-ugConfirmed');
+      state.createDraft.ugConfirmed = Boolean(ugChk && ugChk.checked);
+      state.regStep = 1;
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+    if (backBtn) backBtn.addEventListener('click', goBackToCaptain);
+    if (prevBtn) prevBtn.addEventListener('click', goBackToCaptain);
+
+    if (groupNameInput && slugInput) {
+      groupNameInput.addEventListener('input', function () {
+        state.createDraft.groupName = groupNameInput.value;
+        if (!state.slugManuallyEdited) {
+          var suggested = suggestSlugFromName(groupNameInput.value);
+          slugInput.value = suggested;
+          state.createDraft.groupSlug = suggested;
+          handleSlugInputChange(suggested);
+        }
+      });
+    }
+
+    if (slugInput) {
+      slugInput.addEventListener('input', function () {
+        state.slugManuallyEdited = slugInput.value.trim().length > 0;
+        var clean = slugInput.value.toLowerCase().replace(/\s+/g, '-');
+        if (slugInput.value !== clean) {
+          slugInput.value = clean;
+        }
+        state.createDraft.groupSlug = clean.trim();
+        handleSlugInputChange(clean.trim());
+      });
+      if (slugInput.value.trim()) {
+        updateSlugPreview(slugInput.value.trim());
+      }
+    }
+
+    if (step2Form) {
+      step2Form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        submitCreateTeamForm();
+      });
+    }
+  }
+
+  function handleCaptainStep1Next() {
+    clearAlert('create-alert');
+    clearInvalidHighlights('create-captain-step1-form');
+
+    var member = collectMemberValues('create');
+    var err = validateMemberClient('create', member);
+    if (err) {
+      return showFieldError('create-alert', err.inputId, err.message);
+    }
+
+    var otpState = state.phoneOtp.create;
+    var hasSessionPhoneProof = Boolean(state.sessionToken && state.dashboard && state.dashboard.student && state.dashboard.student.phone === member.phone);
+    if (otpState.verifiedPhone !== member.phone && !hasSessionPhoneProof) {
+      return showFieldError('create-alert', 'create-phone', 'Please verify your 10-digit mobile number with OTP before proceeding.');
+    }
+
+    state.createDraft.fullName = member.fullName;
+    state.createDraft.email = member.email;
+    state.createDraft.phone = member.phone;
+    state.createDraft.college = member.college;
+    state.createDraft.course = member.course;
+    state.createDraft.stream = member.stream;
+    state.createDraft.year = member.year;
+
+    state.regStep = 2;
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function suggestSlugFromName(name) {
+    return String(name || '')
+      .toLowerCase()
+      .replace(/[^a-z0-9_-]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 40);
+  }
+
+  function handleSlugInputChange(slug) {
+    updateSlugPreview(slug);
+    if (state.slugTimer) {
+      clearTimeout(state.slugTimer);
+      state.slugTimer = null;
+    }
+
+    if (!slug) {
+      setSlugStatus('invalid', 'Choose a unique handle (min 3 chars: a-z, 0-9, -, _).', false, false, '');
+      return;
+    }
+
+    if (!SLUG_REGEX.test(slug)) {
+      setSlugStatus('invalid', 'Use 3–40 lowercase letters, numbers, hyphens (-), or underscores (_).', false, false, slug);
+      return;
+    }
+
+    setSlugStatus('checking', 'Checking availability for "@' + slug + '"...', false, false, slug, true);
+
+    state.slugTimer = setTimeout(function () {
+      google.script.run
+        .withSuccessHandler(function (res) {
+          var currentVal = (document.getElementById('create-groupSlug') || {}).value || '';
+          if (currentVal.trim().toLowerCase() !== slug) return;
+
+          if (res && res.available) {
+            setSlugStatus('available', res.message || ('Handle "@' + slug + '" is available!'), true, true, slug);
+          } else {
+            setSlugStatus('taken', (res && res.message) || ('Handle "@' + slug + '" is not available.'), Boolean(res && res.valid), false, slug);
+          }
+        })
+        .withFailureHandler(function () {
+          setSlugStatus('invalid', 'Could not verify handle right now. We will re-check on submit.', true, false, slug);
+        })
+        .checkSlugAvailability(slug);
+    }, 350);
+  }
+
+  function setSlugStatus(cls, msg, valid, available, slug, checking) {
+    state.slugCheck = {
+      checking: Boolean(checking),
+      valid: Boolean(valid),
+      available: Boolean(available),
+      slug: slug,
+      message: msg
+    };
+
+    var statusEl = document.getElementById('slug-status-msg');
+    if (statusEl) {
+      statusEl.className = 'slug-status ' + cls;
+      statusEl.innerHTML = (checking ? '<span class="spinner spinner-dark"></span> ' : '') + escapeHtml(msg);
+    }
+  }
+
+  function updateSlugPreview(slug) {
+    var previewEl = document.getElementById('slug-url-preview');
+    if (!previewEl) return;
+    var base = resolveAppBaseUrl();
+    var sep = base.indexOf('?') === -1 ? '?join=' : '&join=';
+    previewEl.textContent = base + sep + (slug || '<handle>');
+  }
+
+  function submitCreateTeamForm() {
+    if (state.submitting) return;
+    clearAlert('create-alert');
+    clearInvalidHighlights('create-team-step2-form');
+
+    var groupName = getValue('create-groupName');
+    var groupSlug = getValue('create-groupSlug').toLowerCase();
+    var ugCheckbox = document.getElementById('create-ugConfirmed');
+    var ugConfirmed = Boolean(ugCheckbox && ugCheckbox.checked);
+
+    if (groupName.length < 2 || groupName.length > 80) {
+      return showFieldError('create-alert', 'create-groupName', 'Team Name must be between 2 and 80 characters.');
+    }
+    if (!SLUG_REGEX.test(groupSlug)) {
+      return showFieldError('create-alert', 'create-groupSlug', 'Team Handle must be 3–40 chars (lowercase letters, numbers, hyphens, underscores).');
+    }
+    if (state.slugCheck.slug === groupSlug && !state.slugCheck.checking && state.slugCheck.valid && !state.slugCheck.available) {
+      return showFieldError('create-alert', 'create-groupSlug', state.slugCheck.message);
+    }
+
+    var member = state.createDraft;
+    if (!member || !member.fullName || !member.email || !member.phone) {
+      state.regStep = 1;
+      render();
+      return showFieldError('create-alert', 'create-fullName', 'Please complete Captain details first.');
+    }
+
+    var otpState = state.phoneOtp.create;
+    var hasSessionPhoneProof = Boolean(state.sessionToken && state.dashboard && state.dashboard.student && state.dashboard.student.phone === member.phone);
+    if (otpState.verifiedPhone !== member.phone && !hasSessionPhoneProof) {
+      state.regStep = 1;
+      render();
+      return showFieldError('create-alert', 'create-phone', 'Please verify the Captain\'s 10-digit mobile number with OTP.');
+    }
+
+    if (!ugConfirmed) {
+      return showFieldError('create-alert', 'create-ugConfirmed', 'Please confirm UG & same-college eligibility before creating the team.');
+    }
+
+    setButtonBusy('btn-create-submit', true, 'Creating Team & Invite Link...');
+
+    var payload = {
+      groupName: groupName,
+      groupSlug: groupSlug,
+      fullName: member.fullName,
+      email: member.email,
+      phone: member.phone,
+      college: member.college,
+      course: member.course,
+      stream: member.stream,
+      year: member.year,
+      otpToken: otpState.otpToken || '',
+      sessionToken: state.sessionToken || ''
+    };
+
+    google.script.run
+      .withSuccessHandler(function (res) {
+        setButtonBusy('btn-create-submit', false, 'Create Team & Invite Teammates \u2192');
+        if (res && res.ok && res.group) {
+          state.phoneOtp.create = { verifiedPhone: '', otpToken: '', sentPhone: '', demoOtp: '' };
+          state.createDraft = {
+            fullName: '', email: '', phone: '', college: '', course: '', stream: '', year: '',
+            groupName: '', groupSlug: '', ugConfirmed: false
+          };
+          state.regStep = 1;
+          state.justCreatedSlug = res.group.slug;
+          state.mode = 'invite';
+          state.group = res.group;
+          updateUrlHistory(res.group.slug);
+          render();
+          updateHeroForInvite();
+          showToast('Team created! Now invite Member 2 & Member 3 via link.');
+          scrollToRegisterSection();
+        } else {
+          var srvField = res && res.field;
+          var captainFields = ['fullName', 'email', 'phone', 'college', 'course', 'stream', 'year'];
+          if (captainFields.indexOf(srvField) !== -1) {
+            state.createDraft.groupName = groupName;
+            state.createDraft.groupSlug = groupSlug;
+            state.createDraft.ugConfirmed = ugConfirmed;
+            state.regStep = 1;
+            render();
+          }
+          var targetField = mapServerFieldToInputId('create', srvField);
+          showFieldError('create-alert', targetField, (res && res.error) || 'Could not create team.');
+        }
+      })
+      .withFailureHandler(function (errObj) {
+        setButtonBusy('btn-create-submit', false, 'Create Team & Invite Teammates \u2192');
+        showAlert('create-alert', 'error', (errObj && errObj.message) || 'Network or server error. Please try again.');
+      })
+      .createGroupAndCaptain(payload);
+  }
+
+  // ==================== VIEW 2: INVITE / TEAM STATUS / JOIN ====================
+
+  function buildInviteViewHtml(group) {
+    var count = Number(group.memberCount || 0);
+    var isReady = Boolean(group.isLocked || count >= 3 || group.status === 'READY');
+    var statusBadgeClass = isReady ? 'ready' : 'incomplete';
+    var statusLabel = isReady ? ('READY &bull; ' + count + '/3 LOCKED') : ('INCOMPLETE &bull; ' + count + '/3');
+    var inviteUrl = resolveInviteUrl(group);
+
+    var slotsHtml = buildThreeSlotsHtml(group.roster || [], isReady);
+
+    var shareHtml = '';
+    if (!isReady) {
+      var remaining = Math.max(0, 3 - count);
+      var waText = 'Join my ' + (BOOT.programName || 'OUT Smart — Quiz by NEXT IAS') + ' quiz team "' + group.groupName + '" (' + group.primaryCollege + ')! ' +
+        remaining + ' spot' + (remaining === 1 ? '' : 's') + ' left. Verify OTP & join here: ' + inviteUrl;
+      var waHref = 'https://wa.me/?text=' + encodeURIComponent(waText);
+
+      shareHtml = [
+        '<div class="invite-share-box">',
+          '<h3 class="invite-share-title">Option 1: Copy Invite Link or Share Directly (' + count + '/3 Joined)</h3>',
+          '<p class="invite-share-desc">Share this link with ' + remaining + ' more UG student' + (remaining === 1 ? '' : 's') + ' from <strong>' + escapeHtml(group.primaryCollege) + '</strong> to complete your 3-member squad.</p>',
+          '<div class="invite-link-row">',
+            '<input type="text" id="invite-url-input" class="invite-link-input" readonly value="' + escapeHtml(inviteUrl) + '" aria-label="Shareable invite link" />',
+            '<button type="button" id="btn-copy-invite" class="btn btn-navy btn-sm">Copy Link</button>',
+            '<a href="' + escapeHtml(waHref) + '" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-sm">Share on WhatsApp</a>',
+          '</div>',
+        '</div>',
+
+        '<div class="direct-invite-box">',
+          '<h3 class="invite-share-title">Option 2: Pre-Fill &amp; Send Invite via SMS, WhatsApp &amp; Email</h3>',
+          '<p class="invite-share-desc">Enter your teammate\'s details to send a personalized invite link via <strong>SMS + Email + WhatsApp</strong>. They simply click the link, verify their mobile OTP, and join.</p>',
+          '<div id="inv-alert" class="alert" role="alert"></div>',
+          '<form id="direct-invite-form" novalidate>',
+            '<div class="invite-send-grid">',
+              '<div class="field">',
+                '<label for="inv-fullName">Teammate Name<span class="req">*</span></label>',
+                '<input type="text" id="inv-fullName" maxlength="100" placeholder="e.g. Priya Sharma" required />',
+              '</div>',
+              '<div class="field">',
+                '<label for="inv-email">Teammate Email<span class="req">*</span></label>',
+                '<input type="email" id="inv-email" maxlength="120" placeholder="teammate@college.edu" required />',
+              '</div>',
+              '<div class="field">',
+                '<label for="inv-phone">Teammate 10-Digit Mobile<span class="req">*</span></label>',
+                '<input type="tel" id="inv-phone" maxlength="14" placeholder="9876543210" required />',
+              '</div>',
+            '</div>',
+            '<div class="invite-channels-row">',
+              '<button type="submit" id="btn-send-teammate-invite" class="btn btn-navy btn-sm">Send Invite (SMS &amp; Email)</button>',
+              '<button type="button" id="btn-inv-whatsapp" class="btn btn-whatsapp btn-sm">Invite via WhatsApp</button>',
+            '</div>',
+            '<div id="inv-sent-links" class="invite-result-chips" style="display:none;"></div>',
+          '</form>',
+        '</div>'
+      ].join('');
+    }
+
+    var bodyActionHtml = '';
+    if (isReady) {
+      var baseRegUrl = resolveAppBaseUrl();
+      var regSep = baseRegUrl.indexOf('?') === -1 ? '?view=register' : '&view=register';
+      var registerAnotherUrl = baseRegUrl + regSep;
+      var inviteTeamText = 'We just locked our 3-member squad "' + group.groupName + '" for OUT Smart — Quiz by NEXT IAS! Multiple teams from the same college can compete. Register your 3-member UG team here: ' + registerAnotherUrl;
+      var inviteTeamWaHref = 'https://wa.me/?text=' + encodeURIComponent(inviteTeamText);
+
+      bodyActionHtml = [
+        '<div class="confirmed-banner">',
+          '<h3 class="confirmed-title">&#10003; Confirmed Team Card &mdash; Roster Locked (3/3)</h3>',
+          '<p class="confirmed-text">',
+            'Team <strong>' + escapeHtml(group.groupName) + '</strong> (<code>@' + escapeHtml(group.slug) + '</code>) has all 3 members confirmed and is marked <strong>READY</strong>. ',
+            'No additional members can join this team.',
+          '</p>',
+          (group.completedAt ? '<p class="confirmed-text"><strong>Completed At:</strong> ' + escapeHtml(group.completedAt) + '</p>' : ''),
+          '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">',
+            '<a href="' + escapeHtml(inviteTeamWaHref) + '" target="_blank" rel="noopener noreferrer" id="btn-invite-another-team" class="btn btn-whatsapp btn-sm">Invite Another Team</a>',
+            '<button type="button" id="btn-confirmed-copy-portal" class="btn btn-outline btn-sm">Copy Invite Link</button>',
+          '</div>',
+        '</div>'
+      ].join('');
+    } else {
+      var nextMemberNumber = count + 1;
+      bodyActionHtml = [
+        '<div class="same-college-banner" role="note">',
+          '<strong>Same-College Eligibility Rule:</strong> Only UG students currently studying at <strong>' + escapeHtml(group.primaryCollege) + '</strong> can join this squad. Registrations from any other college will be blocked.',
+        '</div>',
+        '<div id="join-alert" class="alert" role="alert"></div>',
+        '<form id="join-team-form" novalidate>',
+          '<div class="section-heading"><span class="step-num">' + nextMemberNumber + '</span> Join This Team as Member ' + nextMemberNumber + ' of 3 (Individual OTP &amp; Academic Details)</div>',
+          buildMemberFieldsHtml('join', {
+            requiredCollege: group.primaryCollege
+          }),
+          '<div style="margin-top:22px;">',
+            '<button type="submit" id="btn-join-submit" class="btn btn-primary btn-block">',
+              'Verify &amp; Join "' + escapeHtml(group.groupName) + '" as Member ' + nextMemberNumber + '/3',
+            '</button>',
+          '</div>',
+        '</form>'
+      ].join('');
+    }
+
+    var wizardHeader = (!isReady && state.justCreatedSlug === group.slug)
+      ? buildRegWizardBarHtml(3)
+      : '';
+
+    return [
+      wizardHeader,
+      '<div class="card-header">',
+        '<div>',
+          '<h2 class="card-title">' + escapeHtml(group.groupName) + '</h2>',
+          '<p class="card-subtitle">',
+            'Handle: <strong>@' + escapeHtml(group.slug) + '</strong> &bull; Primary College: ' + escapeHtml(group.primaryCollege),
+          '</p>',
+        '</div>',
+        '<span class="status-pill ' + statusBadgeClass + '">' + statusLabel + '</span>',
+      '</div>',
+
+      slotsHtml,
+      shareHtml,
+      bodyActionHtml
+    ].join('');
+  }
+
+  function getInitials(name) {
+    var parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+    if (!parts.length) return '?';
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  }
+
+  function buildThreeSlotsHtml(roster, isReady) {
+    var count = roster.length;
+    var pct = Math.min(100, Math.round((count / 3) * 100));
+    var html = [
+      '<div class="progress-bar-track" aria-label="Team completion ' + count + ' of 3">',
+        '<div class="progress-bar-fill' + (isReady ? ' ready' : '') + '" style="width:' + pct + '%"></div>',
+      '</div>',
+      '<div class="progress-slots">'
+    ];
+    for (var i = 0; i < 3; i++) {
+      var member = roster[i] || null;
+      var slotLabel = i === 0 ? 'Slot 1 &bull; Captain' : ('Slot ' + (i + 1) + ' &bull; Member');
+      if (member) {
+        var boxClass = isReady ? 'slot-box ready-filled' : 'slot-box filled';
+        html.push(
+          '<div class="' + boxClass + '">',
+            '<div class="slot-header">',
+              '<span class="slot-avatar" aria-hidden="true">' + escapeHtml(getInitials(member.fullName)) + '</span>',
+              '<div>',
+                '<div class="slot-role">' + escapeHtml(member.role) + ' (' + (i + 1) + '/3)</div>',
+                '<div class="slot-name">' + escapeHtml(member.fullName) + '</div>',
+              '</div>',
+            '</div>',
+            '<div class="slot-meta">' + escapeHtml(member.college) + '</div>',
+            '<div class="slot-meta">' +
+              (member.course ? (escapeHtml(member.course) + ' &bull; ') : '') +
+              escapeHtml(member.stream) + ' &bull; ' + escapeHtml(member.year) +
+            '</div>',
+          '</div>'
+        );
+      } else {
+        html.push(
+          '<div class="slot-box">',
+            '<div class="slot-header">',
+              '<span class="slot-avatar empty" aria-hidden="true">' + (i + 1) + '</span>',
+              '<div>',
+                '<div class="slot-role">' + slotLabel + '</div>',
+                '<div class="slot-name" style="color:#64748b;font-weight:600;">Open Slot</div>',
+              '</div>',
+            '</div>',
+            '<div class="slot-meta">Waiting for teammate to join via invite link</div>',
+          '</div>'
+        );
+      }
+    }
+    html.push('</div>');
+    return html.join('');
+  }
+
+  function bindInviteViewEvents(group) {
+    var copyBtn = document.getElementById('btn-copy-invite');
+    var urlInput = document.getElementById('invite-url-input');
+    if (copyBtn && urlInput) {
+      copyBtn.addEventListener('click', function () {
+        copyTextToClipboard(urlInput.value);
+      });
+    }
+
+    var copyPortalBtn = document.getElementById('btn-confirmed-copy-portal');
+    if (copyPortalBtn) {
+      copyPortalBtn.addEventListener('click', function () {
+        var baseRegUrl = resolveAppBaseUrl();
+        var regSep = baseRegUrl.indexOf('?') === -1 ? '?view=register' : '&view=register';
+        copyTextToClipboard(baseRegUrl + regSep);
+      });
+    }
+
+    var directInviteForm = document.getElementById('direct-invite-form');
+    if (directInviteForm) {
+      directInviteForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        submitDirectInvite(group);
+      });
+    }
+
+    var invWaBtn = document.getElementById('btn-inv-whatsapp');
+    if (invWaBtn) {
+      invWaBtn.addEventListener('click', function () {
+        var nameVal = getValue('inv-fullName');
+        var emailVal = getValue('inv-email').toLowerCase();
+        var phoneVal = normalizePhone(getValue('inv-phone'));
+        var baseInv = resolveInviteUrl(group);
+        var sep = baseInv.indexOf('?') === -1 ? '?' : '&';
+        var customUrl = (nameVal || emailVal || phoneVal)
+          ? (baseInv + sep +
+              'pname=' + encodeURIComponent(nameVal) +
+              '&pemail=' + encodeURIComponent(emailVal) +
+              '&pphone=' + encodeURIComponent(phoneVal))
+          : baseInv;
+        var msg = 'Hi' + (nameVal ? ' ' + nameVal : '') + '! Join my ' + (BOOT.programName || 'OUT Smart — Quiz by NEXT IAS') +
+          ' quiz team "' + group.groupName + '" (' + group.primaryCollege + '). Click to verify your mobile OTP & join: ' + customUrl;
+        var waTarget = /^\d{10}$/.test(phoneVal)
+          ? ('https://wa.me/91' + phoneVal + '?text=' + encodeURIComponent(msg))
+          : ('https://wa.me/?text=' + encodeURIComponent(msg));
+        window.open(waTarget, '_blank', 'noopener,noreferrer');
+      });
+    }
+
+    var joinForm = document.getElementById('join-team-form');
+    if (joinForm) {
+      initCollegeAutocomplete('join', function () {
+        checkSameCollegeLive(group.primaryCollege);
+      });
+      initCourseAutocomplete('join');
+      bindPhoneOtpEvents('join');
+      prefillJoinFromInviteUrl(group);
+      prefillSignedInProfileIfTeamless('join');
+
+      var colInput = document.getElementById('join-college');
+      var useTeamColBtn = document.getElementById('btn-use-team-college');
+      if (colInput) {
+        colInput.addEventListener('input', function () {
+          checkSameCollegeLive(group.primaryCollege);
+        });
+        checkSameCollegeLive(group.primaryCollege);
+      }
+      if (useTeamColBtn && colInput) {
+        useTeamColBtn.addEventListener('click', function () {
+          colInput.value = group.primaryCollege || '';
+          checkSameCollegeLive(group.primaryCollege);
+        });
+      }
+
+      joinForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        submitJoinTeamForm(group.slug, (group.memberCount || 0) + 1);
+      });
+    }
+  }
+
+  function prefillJoinFromInviteUrl(group) {
+    var pf = BOOT.invitePrefill;
+    if (!pf || typeof pf !== 'object') return;
+    if (BOOT.joinSlug && normalizeSlugSafe(group.slug) !== normalizeSlugSafe(BOOT.joinSlug)) return;
+    var setIfEmpty = function (id, val) {
+      var el = document.getElementById(id);
+      if (el && val && !el.value) el.value = val;
+    };
+    setIfEmpty('join-fullName', pf.fullName);
+    setIfEmpty('join-email', pf.email);
+    setIfEmpty('join-phone', pf.phone);
+    setIfEmpty('join-college', group.primaryCollege);
+  }
+
+  function normalizeSlugSafe(v) {
+    return String(v || '').trim().toLowerCase();
+  }
+
+  function submitDirectInvite(group) {
+    clearAlert('inv-alert');
+    clearInvalidHighlights('direct-invite-form');
+
+    var fullName = getValue('inv-fullName');
+    var email = getValue('inv-email').toLowerCase();
+    var phone = normalizePhone(getValue('inv-phone'));
+
+    if (fullName.length < 2) {
+      return showFieldError('inv-alert', 'inv-fullName', 'Enter teammate Full Name.');
+    }
+    if (!EMAIL_REGEX.test(email)) {
+      return showFieldError('inv-alert', 'inv-email', 'Enter a valid teammate Email ID.');
+    }
+    if (!/^\d{10}$/.test(phone)) {
+      return showFieldError('inv-alert', 'inv-phone', 'Enter a valid 10-digit teammate mobile number.');
+    }
+
+    var btn = document.getElementById('btn-send-teammate-invite');
+    var linksBox = document.getElementById('inv-sent-links');
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> Sending SMS &amp; Email...';
+    }
+
+    google.script.run
+      .withSuccessHandler(function (res) {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'Send Invite (SMS & Email)';
+        }
+        if (res && res.ok) {
+          showAlert('inv-alert', 'success', res.message + ' (' + (res.smsStatus || 'SMS') + ' | ' + (res.emailStatus || 'Email') + ')');
+          if (linksBox) {
+            linksBox.style.display = 'flex';
+            linksBox.innerHTML = [
+              '<a href="' + escapeHtml(res.waHref || '#') + '" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-sm">Open WhatsApp for ' + escapeHtml(fullName) + '</a>',
+              '<button type="button" id="btn-copy-personal-inv" class="btn btn-outline btn-sm">Copy Personal Invite Link</button>'
+            ].join('');
+            var cp = document.getElementById('btn-copy-personal-inv');
+            if (cp) {
+              cp.addEventListener('click', function () {
+                copyTextToClipboard(res.personalInviteUrl || resolveInviteUrl(group));
+              });
+            }
+          }
+          showToast('Invite sent to ' + fullName + '!');
+        } else {
+          showFieldError('inv-alert', (res && res.field) || '', (res && res.error) || 'Could not send invite.');
+        }
+      })
+      .withFailureHandler(function (err) {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'Send Invite (SMS & Email)';
+        }
+        showAlert('inv-alert', 'error', (err && err.message) || 'Error sending teammate invite.');
+      })
+      .sendTeammateInvite({
+        groupSlug: group.slug,
+        fullName: fullName,
+        email: email,
+        phone: phone
+      });
+  }
+
+  function checkSameCollegeLive(expectedCollege) {
+    var colInput = document.getElementById('join-college');
+    var statusEl = document.getElementById('join-college-match');
+    if (!colInput || !statusEl) return;
+    var entered = String(colInput.value || '').trim();
+    if (!entered) {
+      statusEl.className = 'college-match-status';
+      statusEl.textContent = '';
+      return;
+    }
+    if (normalizeCollege(entered) === normalizeCollege(expectedCollege)) {
+      statusEl.className = 'college-match-status match';
+      statusEl.textContent = '\u2713 Matches team college (' + expectedCollege + ').';
+    } else {
+      statusEl.className = 'college-match-status mismatch';
+      statusEl.textContent = '\u2717 Must match "' + expectedCollege + '". Different college cannot register in this team.';
+    }
+  }
+
+  function submitJoinTeamForm(slug, nextMemberNumber) {
+    if (state.submitting) return;
+    clearAlert('join-alert');
+    clearInvalidHighlights('join-team-form');
+
+    var member = collectMemberValues('join');
+    var err = validateMemberClient('join', member);
+    if (err) {
+      return showFieldError('join-alert', err.inputId, err.message);
+    }
+
+    if (state.group && state.group.primaryCollege &&
+        normalizeCollege(member.college) !== normalizeCollege(state.group.primaryCollege)) {
+      return showFieldError(
+        'join-alert',
+        'join-college',
+        'Same-college eligibility rule: Only students from "' + state.group.primaryCollege + '" can join this team.'
+      );
+    }
+
+    var otpState = state.phoneOtp.join;
+    var hasSessionPhoneProof = Boolean(state.sessionToken && state.dashboard && state.dashboard.student && state.dashboard.student.phone === member.phone);
+    if (otpState.verifiedPhone !== member.phone && !hasSessionPhoneProof) {
+      return showFieldError('join-alert', 'join-phone', 'Please verify your 10-digit mobile number with OTP before joining.');
+    }
+
+    var btnLabel = 'Verify & Join "' + (state.group ? state.group.groupName : 'Team') + '" as Member ' + nextMemberNumber + '/3';
+    setButtonBusy('btn-join-submit', true, 'Joining Team...');
+
+    var payload = {
+      groupSlug: slug,
+      fullName: member.fullName,
+      email: member.email,
+      phone: member.phone,
+      college: member.college,
+      course: member.course,
+      stream: member.stream,
+      year: member.year,
+      otpToken: otpState.otpToken || '',
+      sessionToken: state.sessionToken || ''
+    };
+
+    google.script.run
+      .withSuccessHandler(function (res) {
+        setButtonBusy('btn-join-submit', false, btnLabel);
+        if (res && res.ok && res.group) {
+          state.phoneOtp.join = { verifiedPhone: '', otpToken: '', sentPhone: '', demoOtp: '' };
+          state.group = res.group;
+          render();
+          updateHeroForInvite();
+          showToast(res.teamCompleted ? 'Team READY (3/3)! Roster locked.' : 'Joined team successfully!');
+          scrollToRegisterSection();
+        } else {
+          if (res && res.notFound) {
+            state.mode = 'not_found';
+            state.notFoundSlug = slug;
+            state.notFoundError = res.error || 'Team not found.';
+            render();
+            return;
+          }
+          if (res && res.teamFull && res.group) {
+            state.group = res.group;
+            render();
+            showToast('This team just reached 3/3 and locked.');
+            return;
+          }
+          var targetField = mapServerFieldToInputId('join', res && res.field);
+          showFieldError('join-alert', targetField, (res && res.error) || 'Could not join this team.');
+        }
+      })
+      .withFailureHandler(function (errObj) {
+        setButtonBusy('btn-join-submit', false, btnLabel);
+        showAlert('join-alert', 'error', (errObj && errObj.message) || 'Network or server error. Please try again.');
+      })
+      .joinExistingGroup(payload);
+  }
+
+  // ==================== VIEW 3: TEAM NOT FOUND ====================
+
+  function buildNotFoundHtml() {
+    return [
+      '<div class="card-header">',
+        '<div>',
+          '<h2 class="card-title">Team Not Found</h2>',
+          '<p class="card-subtitle">Handle: <strong>@' + escapeHtml(state.notFoundSlug || 'unknown') + '</strong></p>',
+        '</div>',
+        '<span class="status-pill incomplete">Invalid Invite</span>',
+      '</div>',
+      '<div class="alert alert-error visible">',
+        escapeHtml(state.notFoundError || 'No team was found matching this invite link.'),
+      '</div>',
+      '<p style="color:#475569;font-size:14px;margin:0 0 18px;">',
+        'Ask your Team Captain to verify the exact group handle, or start a brand-new 3-member team as Captain.',
+      '</p>',
+      '<button type="button" id="btn-notfound-create" class="btn btn-primary">+ Register a New Team</button>'
+    ].join('');
+  }
+
+  function bindNotFoundEvents() {
+    var btn = document.getElementById('btn-notfound-create');
+    if (btn) {
+      btn.addEventListener('click', function () {
+        switchToCreateMode();
+      });
+    }
+  }
+
+  // ==================== SHARED MEMBER FIELDS & AUTOCOMPLETE ====================
+
+  function buildMemberFieldsHtml(prefix, opts) {
+    var options = opts || {};
+    var streamOptions = ['<option value="">Select Stream...</option>']
+      .concat((BOOT.allowedStreams || []).map(function (s) {
+        return '<option value="' + escapeHtml(s) + '">' + escapeHtml(s) + '</option>';
+      })).join('');
+
+    var yearOptions = ['<option value="">Select Year...</option>']
+      .concat((BOOT.allowedYears || []).map(function (y) {
+        return '<option value="' + escapeHtml(y) + '">' + escapeHtml(y) + '</option>';
+      })).join('');
+
+    var sameCollegeExtras = '';
+    if (options.requiredCollege) {
+      sameCollegeExtras = [
+        '<div class="college-quick-row">',
+          '<span class="field-hint">Required college: <strong>' + escapeHtml(options.requiredCollege) + '</strong></span>',
+          '<button type="button" id="btn-use-team-college" class="btn-chip-inline">Use Team\'s College</button>',
+        '</div>',
+        '<div id="join-college-match" class="college-match-status" aria-live="polite"></div>'
+      ].join('');
+    } else {
+      sameCollegeExtras = '<span class="field-hint">' + escapeHtml(options.collegeHint || 'Select from common UG colleges/universities or type your institution name.') + '</span>';
+    }
+
+    return [
+      '<div class="form-grid">',
+        '<div class="field">',
+          '<label for="' + prefix + '-fullName">Full Name<span class="req">*</span></label>',
+          '<input type="text" id="' + prefix + '-fullName" name="fullName" maxlength="100" placeholder="Enter student full name" required />',
+        '</div>',
+
+        '<div class="field">',
+          '<label for="' + prefix + '-email">Email ID (Globally Unique)<span class="req">*</span></label>',
+          '<input type="email" id="' + prefix + '-email" name="email" maxlength="120" placeholder="student@college.edu" required />',
+          '<span class="field-hint">Each student email can belong to at most 1 team.</span>',
+        '</div>',
+
+        '<div class="field field-full">',
+          '<label for="' + prefix + '-phone">Phone Number (10-Digit Mobile + OTP Verification)<span class="req">*</span></label>',
+          '<div class="phone-input-group">',
+            '<input type="tel" id="' + prefix + '-phone" name="phone" maxlength="14" placeholder="9876543210" required />',
+            '<button type="button" id="' + prefix + '-send-otp-btn" class="btn btn-navy btn-sm">Send OTP</button>',
+            '<span id="' + prefix + '-phone-verified-pill" class="verified-pill" style="display:none;">Verified &#10003;</span>',
+            '<button type="button" id="' + prefix + '-phone-change-btn" class="btn btn-outline btn-sm" style="display:none;">Change</button>',
+          '</div>',
+          '<div id="' + prefix + '-otp-box" class="otp-verify-box" style="display:none;">',
+            '<div class="otp-verify-row">',
+              '<input type="text" id="' + prefix + '-otp-input" maxlength="6" inputmode="numeric" placeholder="6-digit OTP" aria-label="Mobile verification OTP" />',
+              '<button type="button" id="' + prefix + '-verify-otp-btn" class="btn btn-primary btn-sm">Verify OTP</button>',
+            '</div>',
+            '<div id="' + prefix + '-demo-otp-note" class="demo-otp-note" style="display:none;"></div>',
+          '</div>',
+        '</div>',
+
+        '<div class="field field-full autocomplete-wrap">',
+          '<label for="' + prefix + '-college">College / University Name<span class="req">*</span></label>',
+          '<input type="text" id="' + prefix + '-college" name="college" maxlength="150" placeholder="Start typing college name (e.g. Hindu College, IIT, BHU...)" autocomplete="off" required />',
+          '<div id="' + prefix + '-college-list" class="autocomplete-list" role="listbox"></div>',
+          sameCollegeExtras,
+        '</div>',
+
+        '<div class="field autocomplete-wrap">',
+          '<label for="' + prefix + '-course">Course / Degree (UG)<span class="req">*</span></label>',
+          '<input type="text" id="' + prefix + '-course" name="course" maxlength="100" placeholder="Select or type (e.g. B.A. (Hons), B.Tech, B.Com)" autocomplete="off" required />',
+          '<div id="' + prefix + '-course-list" class="autocomplete-list" role="listbox"></div>',
+          '<span class="field-hint">Choose a common UG degree or type your exact course name.</span>',
+        '</div>',
+
+        '<div class="field">',
+          '<label for="' + prefix + '-stream">Academic Stream<span class="req">*</span></label>',
+          '<select id="' + prefix + '-stream" name="stream" required>' + streamOptions + '</select>',
+        '</div>',
+
+        '<div class="field">',
+          '<label for="' + prefix + '-year">Current Year (UG)<span class="req">*</span></label>',
+          '<select id="' + prefix + '-year" name="year" required>' + yearOptions + '</select>',
+        '</div>',
+      '</div>'
+    ].join('');
+  }
+
+  function initComboAutocomplete(inputId, listId, items, onPicked) {
+    var input = document.getElementById(inputId);
+    var listEl = document.getElementById(listId);
+    if (!input || !listEl || !items || !items.length) return;
+
+    var activeIndex = -1;
+
+    function updateActiveItem(domItems) {
+      for (var i = 0; i < domItems.length; i++) {
+        domItems[i].classList.toggle('active', i === activeIndex);
+      }
+      if (activeIndex >= 0 && domItems[activeIndex]) {
+        domItems[activeIndex].scrollIntoView({ block: 'nearest' });
+      }
+    }
+
+    function renderSuggestions(query) {
+      var q = String(query || '').trim().toLowerCase();
+      var matches = items.filter(function (c) {
+        if (!q) return true;
+        return c.name.toLowerCase().indexOf(q) !== -1 || (c.meta && c.meta.toLowerCase().indexOf(q) !== -1);
+      }).slice(0, 14);
+
+      activeIndex = -1;
+
+      if (!matches.length) {
+        listEl.classList.remove('open');
+        listEl.innerHTML = '';
+        return;
+      }
+
+      listEl.innerHTML = matches.map(function (c) {
+        return '<div class="autocomplete-item" role="option" data-value="' + escapeHtml(c.name) + '">' +
+          '<span>' + escapeHtml(c.name) + '</span>' +
+          (c.meta ? '<span class="autocomplete-city">' + escapeHtml(c.meta) + '</span>' : '') +
+        '</div>';
+      }).join('');
+      listEl.classList.add('open');
+    }
+
+    input.addEventListener('focus', function () {
+      renderSuggestions(input.value);
+    });
+
+    input.addEventListener('input', function () {
+      renderSuggestions(input.value);
+    });
+
+    input.addEventListener('keydown', function (e) {
+      if (!listEl.classList.contains('open')) return;
+      var domItems = listEl.querySelectorAll('.autocomplete-item');
+      if (!domItems.length) return;
+
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        activeIndex = (activeIndex + 1) % domItems.length;
+        updateActiveItem(domItems);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        activeIndex = activeIndex <= 0 ? domItems.length - 1 : activeIndex - 1;
+        updateActiveItem(domItems);
+      } else if (e.key === 'Enter' && activeIndex >= 0 && domItems[activeIndex]) {
+        e.preventDefault();
+        input.value = domItems[activeIndex].getAttribute('data-value') || '';
+        listEl.classList.remove('open');
+        if (typeof onPicked === 'function') onPicked(input.value);
+      } else if (e.key === 'Escape') {
+        listEl.classList.remove('open');
+      }
+    });
+
+    listEl.addEventListener('mousedown', function (e) {
+      var item = e.target.closest('.autocomplete-item');
+      if (!item) return;
+      e.preventDefault();
+      input.value = item.getAttribute('data-value') || '';
+      listEl.classList.remove('open');
+      if (typeof onPicked === 'function') onPicked(input.value);
+    });
+
+    input.addEventListener('blur', function () {
+      setTimeout(function () {
+        listEl.classList.remove('open');
+      }, 150);
+    });
+  }
+
+  function initCollegeAutocomplete(prefix, onPicked) {
+    var items = (BOOT.colleges || []).map(function (c) {
+      return { name: c.name, meta: c.city || '' };
+    });
+    initComboAutocomplete(prefix + '-college', prefix + '-college-list', items, onPicked);
+  }
+
+  function initCourseAutocomplete(prefix, onPicked) {
+    var courses = BOOT.commonCourses || [
+      'B.A. (Hons)', 'B.A. Programme', 'B.Com (Hons)', 'B.Com',
+      'B.Sc. (Hons)', 'B.Sc.', 'B.Tech', 'B.E.', 'BBA', 'BMS', 'BCA',
+      'B.A. LL.B. (Hons)', 'BBA LL.B.', 'LL.B.', 'MBBS', 'BDS',
+      'B.Pharm', 'B.Arch', 'B.Des', 'B.Ed', 'Other UG Course'
+    ];
+    var items = courses.map(function (name) {
+      return { name: name, meta: 'UG Course' };
+    });
+    initComboAutocomplete(prefix + '-course', prefix + '-course-list', items, onPicked);
+  }
+
+  // ==================== VALIDATION & UTILITIES ====================
+
+  function normalizeCollege(val) {
+    return String(val || '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function collectMemberValues(prefix) {
+    return {
+      fullName: getValue(prefix + '-fullName'),
+      email: getValue(prefix + '-email').toLowerCase(),
+      phone: normalizePhone(getValue(prefix + '-phone')),
+      college: getValue(prefix + '-college'),
+      course: getValue(prefix + '-course'),
+      stream: getValue(prefix + '-stream'),
+      year: getValue(prefix + '-year')
+    };
+  }
+
+  function validateMemberClient(prefix, m) {
+    if (m.fullName.length < 2) {
+      return { inputId: prefix + '-fullName', message: 'Please enter Full Name (at least 2 characters).' };
+    }
+    if (!EMAIL_REGEX.test(m.email)) {
+      return { inputId: prefix + '-email', message: 'Please enter a valid Email ID.' };
+    }
+    if (!/^\d{10}$/.test(m.phone)) {
+      return { inputId: prefix + '-phone', message: 'Please enter a valid 10-digit mobile number.' };
+    }
+    if (m.college.length < 2) {
+      return { inputId: prefix + '-college', message: 'Please enter or select your College / University.' };
+    }
+    if (m.course.length < 2) {
+      return { inputId: prefix + '-course', message: 'Please select or enter your Course / Degree (e.g. B.A. (Hons), B.Tech, B.Com).' };
+    }
+    if (!m.stream) {
+      return { inputId: prefix + '-stream', message: 'Please select your Academic Stream.' };
+    }
+    if (!m.year) {
+      return { inputId: prefix + '-year', message: 'Please select your Year of study.' };
+    }
+    return null;
+  }
+
+  function mapServerFieldToInputId(prefix, field) {
+    if (!field) return '';
+    if (field === 'groupName') return 'create-groupName';
+    if (field === 'groupSlug') return 'create-groupSlug';
+    if (field === 'collegeName') return 'create-college';
+    if (field === 'ugConfirmed') return 'create-ugConfirmed';
+    if (field.indexOf('cap-') === 0 || field.indexOf('m2-') === 0 || field.indexOf('m3-') === 0) return field;
+    return prefix + '-' + field;
+  }
+
+  function normalizePhone(val) {
+    var digits = String(val || '').replace(/\D/g, '');
+    if (digits.length === 12 && digits.indexOf('91') === 0) {
+      digits = digits.slice(2);
+    } else if (digits.length === 11 && digits.indexOf('0') === 0) {
+      digits = digits.slice(1);
+    }
+    return digits;
+  }
+
+  function resolveAppBaseUrl() {
+    if (BOOT.appUrl) return BOOT.appUrl;
+    return window.location.href.split('?')[0];
+  }
+
+  function resolveInviteUrl(group) {
+    if (group && group.inviteUrl && group.inviteUrl.indexOf('http') === 0) {
+      return group.inviteUrl;
+    }
+    var base = resolveAppBaseUrl();
+    var sep = base.indexOf('?') === -1 ? '?' : '&';
+    return base + sep + 'join=' + encodeURIComponent(group.slug);
+  }
+
+  function copyTextToClipboard(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        showToast('Invite link copied to clipboard!');
+      }).catch(function () {
+        fallbackCopy(text);
+      });
+    } else {
+      fallbackCopy(text);
+    }
+  }
+
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      showToast('Invite link copied to clipboard!');
+    } catch (e) {
+      showToast('Please copy the invite link manually.');
+    }
+    document.body.removeChild(ta);
+  }
+
+  function showFieldError(alertId, inputId, message) {
+    showAlert(alertId, 'error', message);
+    if (inputId) {
+      var el = document.getElementById(inputId);
+      if (el) {
+        el.classList.add('is-invalid');
+        el.focus();
+      }
+    }
+  }
+
+  function showAlert(id, type, message) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.className = 'alert alert-' + type + ' visible';
+    el.textContent = message;
+  }
+
+  function clearAlert(id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.className = 'alert';
+    el.textContent = '';
+  }
+
+  function clearInvalidHighlights(formId) {
+    var form = document.getElementById(formId);
+    if (!form) return;
+    var invalids = form.querySelectorAll('.is-invalid');
+    for (var i = 0; i < invalids.length; i++) {
+      invalids[i].classList.remove('is-invalid');
+    }
+  }
+
+  function setButtonBusy(btnId, busy, text) {
+    state.submitting = busy;
+    var btn = document.getElementById(btnId);
+    if (!btn) return;
+    btn.disabled = busy;
+    btn.innerHTML = busy ? '<span class="spinner"></span> ' + escapeHtml(text) : escapeHtml(text);
+  }
+
+  function getValue(id) {
+    var el = document.getElementById(id);
+    return el ? String(el.value || '').trim() : '';
+  }
+
+  function showToast(msg) {
+    var toast = document.getElementById('toast');
+    if (!toast) return;
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(function () {
+      toast.classList.remove('show');
+    }, 3000);
+  }
+
+  // ==================== MOBILE OTP VERIFICATION ====================
+
+  function bindPhoneOtpEvents(prefix) {
+    var phoneInput = document.getElementById(prefix + '-phone');
+    var sendBtn = document.getElementById(prefix + '-send-otp-btn');
+    var verifyBtn = document.getElementById(prefix + '-verify-otp-btn');
+    var changeBtn = document.getElementById(prefix + '-phone-change-btn');
+    var otpBox = document.getElementById(prefix + '-otp-box');
+    var otpInput = document.getElementById(prefix + '-otp-input');
+    var verifiedPill = document.getElementById(prefix + '-phone-verified-pill');
+    var demoNote = document.getElementById(prefix + '-demo-otp-note');
+
+    if (!phoneInput || !sendBtn) return;
+
+    function syncOtpUi() {
+      var st = state.phoneOtp[prefix];
+      var currentPhone = normalizePhone(phoneInput.value);
+      var isVerified = Boolean(st.verifiedPhone && st.verifiedPhone === currentPhone);
+
+      phoneInput.readOnly = isVerified;
+      sendBtn.style.display = isVerified ? 'none' : 'inline-flex';
+      if (verifiedPill) verifiedPill.style.display = isVerified ? 'inline-flex' : 'none';
+      if (changeBtn) changeBtn.style.display = isVerified ? 'inline-flex' : 'none';
+      if (otpBox) otpBox.style.display = (!isVerified && st.sentPhone === currentPhone && st.sentPhone) ? 'flex' : 'none';
+      if (demoNote) {
+        if (!isVerified && st.demoOtp) {
+          demoNote.style.display = 'block';
+          demoNote.textContent = 'Demo OTP for testing: ' + st.demoOtp;
+        } else {
+          demoNote.style.display = 'none';
+        }
+      }
+    }
+
+    phoneInput.addEventListener('input', function () {
+      var st = state.phoneOtp[prefix];
+      var currentPhone = normalizePhone(phoneInput.value);
+      if (st.verifiedPhone && st.verifiedPhone !== currentPhone) {
+        st.verifiedPhone = '';
+        st.otpToken = '';
+      }
+      if (st.sentPhone && st.sentPhone !== currentPhone) {
+        st.sentPhone = '';
+        st.demoOtp = '';
+      }
+      syncOtpUi();
+    });
+
+    sendBtn.addEventListener('click', function () {
+      var phone = normalizePhone(phoneInput.value);
+      var emailVal = getValue(prefix + '-email').toLowerCase();
+      if (!/^\d{10}$/.test(phone)) {
+        showFieldError(prefix + '-alert', prefix + '-phone', 'Enter a valid 10-digit mobile number to send OTP.');
+        return;
+      }
+      clearAlert(prefix + '-alert');
+      sendBtn.disabled = true;
+      sendBtn.innerHTML = '<span class="spinner"></span> Sending...';
+
+      google.script.run
+        .withSuccessHandler(function (res) {
+          sendBtn.disabled = false;
+          sendBtn.textContent = 'Resend OTP';
+          if (res && res.ok) {
+            state.phoneOtp[prefix].sentPhone = phone;
+            state.phoneOtp[prefix].demoOtp = res.demoOtp || '';
+            syncOtpUi();
+            if (otpInput) otpInput.focus();
+            showToast(res.demoOtp ? ('OTP sent! Demo OTP: ' + res.demoOtp) : 'OTP sent to your mobile!');
+          } else {
+            showAlert(prefix + '-alert', 'error', (res && res.error) || 'Could not send OTP.');
+          }
+        })
+        .withFailureHandler(function (err) {
+          sendBtn.disabled = false;
+          sendBtn.textContent = 'Send OTP';
+          showAlert(prefix + '-alert', 'error', (err && err.message) || 'Error sending OTP.');
+        })
+        .sendRegistrationOtp(phone, emailVal);
+    });
+
+    if (verifyBtn) {
+      verifyBtn.addEventListener('click', function () {
+        var phone = normalizePhone(phoneInput.value);
+        var otp = otpInput ? otpInput.value.replace(/\D/g, '').trim() : '';
+        if (!/^\d{6}$/.test(otp)) {
+          showAlert(prefix + '-alert', 'error', 'Enter the 6-digit OTP sent to your mobile.');
+          return;
+        }
+        clearAlert(prefix + '-alert');
+        verifyBtn.disabled = true;
+        verifyBtn.innerHTML = '<span class="spinner"></span> Verifying...';
+
+        google.script.run
+          .withSuccessHandler(function (res) {
+            verifyBtn.disabled = false;
+            verifyBtn.textContent = 'Verify OTP';
+            if (res && res.ok && res.otpToken) {
+              state.phoneOtp[prefix].verifiedPhone = phone;
+              state.phoneOtp[prefix].otpToken = res.otpToken;
+              state.phoneOtp[prefix].demoOtp = '';
+              syncOtpUi();
+              showToast('Mobile number verified!');
+            } else {
+              showAlert(prefix + '-alert', 'error', (res && res.error) || 'OTP verification failed.');
+            }
+          })
+          .withFailureHandler(function (err) {
+            verifyBtn.disabled = false;
+            verifyBtn.textContent = 'Verify OTP';
+            showAlert(prefix + '-alert', 'error', (err && err.message) || 'Error verifying OTP.');
+          })
+          .verifyRegistrationOtp(phone, otp);
+      });
+    }
+
+    if (changeBtn) {
+      changeBtn.addEventListener('click', function () {
+        state.phoneOtp[prefix] = { verifiedPhone: '', otpToken: '', sentPhone: '', demoOtp: '' };
+        phoneInput.readOnly = false;
+        sendBtn.textContent = 'Send OTP';
+        syncOtpUi();
+        phoneInput.focus();
+      });
+    }
+
+    syncOtpUi();
+  }
+
+  function prefillSignedInProfileIfTeamless(prefix) {
+    if (!state.sessionToken || !state.dashboard || !state.dashboard.student) return;
+    var s = state.dashboard.student;
+    if (s.slug) return; // Only prefill if currently unassigned
+    var setIfPresent = function (id, val) {
+      var el = document.getElementById(id);
+      if (el && val && !el.value) el.value = val;
+    };
+    setIfPresent(prefix + '-fullName', s.fullName);
+    setIfPresent(prefix + '-email', s.email);
+    setIfPresent(prefix + '-phone', s.phone);
+    setIfPresent(prefix + '-college', s.college);
+    setIfPresent(prefix + '-course', s.course);
+    setIfPresent(prefix + '-stream', s.stream);
+    setIfPresent(prefix + '-year', s.year);
+
+    if (s.phone && state.phoneOtp[prefix]) {
+      state.phoneOtp[prefix].verifiedPhone = s.phone;
+      var phoneEl = document.getElementById(prefix + '-phone');
+      var sendBtn = document.getElementById(prefix + '-send-otp-btn');
+      var pill = document.getElementById(prefix + '-phone-verified-pill');
+      var chgBtn = document.getElementById(prefix + '-phone-change-btn');
+      if (phoneEl) phoneEl.readOnly = true;
+      if (sendBtn) sendBtn.style.display = 'none';
+      if (pill) pill.style.display = 'inline-flex';
+      if (chgBtn) chgBtn.style.display = 'inline-flex';
+    }
+  }
+
+  // ==================== SIGN-IN & SESSION MANAGEMENT ====================
+
+  function restoreSessionIfPresent() {
+    var saved = '';
+    try { saved = sessionStorage.getItem(SESSION_STORAGE_KEY) || ''; } catch (e) {}
+    if (!saved) return;
+
+    state.sessionToken = saved;
+    google.script.run
+      .withSuccessHandler(function (res) {
+        if (res && res.ok && res.dashboard) {
+          state.dashboard = res.dashboard;
+          updateHeaderAuthUI();
+
+    var portalDialog = document.querySelector('.modal-portal-dialog');
+    if (portalDialog) {
+      portalDialog.classList.toggle('admin-wide', state.mode === 'admin');
+    }
+        } else {
+          clearLocalSession();
+        }
+      })
+      .withFailureHandler(function () {
+        clearLocalSession();
+      })
+      .getStudentDashboard(saved);
+  }
+
+  function clearLocalSession() {
+    state.sessionToken = '';
+    state.dashboard = null;
+    state.dashTeams = [];
+    state.dashTeamsLoaded = false;
+    try { sessionStorage.removeItem(SESSION_STORAGE_KEY); } catch (e) {}
+    updateHeaderAuthUI();
+
+    var portalDialog = document.querySelector('.modal-portal-dialog');
+    if (portalDialog) {
+      portalDialog.classList.toggle('admin-wide', state.mode === 'admin');
+    }
+  }
+
+  function updateHeaderAuthUI() {
+    var signInBtn = document.getElementById('btn-header-signin');
+    var userControls = document.getElementById('header-user-controls');
+    var userPill = document.getElementById('header-user-pill');
+    var newTeamBtn = document.getElementById('btn-header-new-team');
+
+    var isSignedIn = Boolean(state.sessionToken && state.dashboard && state.dashboard.student);
+    if (signInBtn) signInBtn.style.display = isSignedIn ? 'none' : 'inline-flex';
+    if (userControls) userControls.style.display = isSignedIn ? 'inline-flex' : 'none';
+    if (newTeamBtn) newTeamBtn.style.display = isSignedIn ? 'none' : 'inline-flex';
+    if (userPill && isSignedIn) {
+      var st = state.dashboard.student;
+      userPill.textContent = st.fullName.split(' ')[0] + ' (' + (st.role || 'Student') + ')';
+    }
+
+    var drawerSignIn = document.getElementById('drawer-link-signin');
+    var drawerUserWrap = document.getElementById('drawer-user-actions');
+    var drawerDashLabel = document.getElementById('drawer-dashboard-label');
+    if (drawerSignIn) drawerSignIn.style.display = isSignedIn ? 'none' : 'flex';
+    if (drawerUserWrap) drawerUserWrap.style.display = isSignedIn ? 'flex' : 'none';
+    if (drawerDashLabel && isSignedIn) {
+      var s = state.dashboard.student;
+      drawerDashLabel.textContent = 'Dashboard — ' + s.fullName.split(' ')[0] + ' (' + (s.role || 'Student') + ')';
+    }
+  }
+
+  function openSignInModal() {
+    var modal = document.getElementById('signin-modal');
+    if (!modal) return;
+    clearAlert('signin-alert');
+    var otpStep = document.getElementById('signin-otp-step');
+    var verifyBtn = document.getElementById('btn-signin-verify');
+    var sendBtn = document.getElementById('btn-signin-send-otp');
+    var demoNote = document.getElementById('signin-demo-note');
+    var otpInput = document.getElementById('signin-otp-input');
+    if (otpStep) otpStep.style.display = 'none';
+    if (verifyBtn) verifyBtn.style.display = 'none';
+    if (sendBtn) sendBtn.textContent = 'Send Login OTP';
+    if (demoNote) demoNote.style.display = 'none';
+    if (otpInput) otpInput.value = '';
+    modal.classList.add('open');
+    var idInput = document.getElementById('signin-identifier');
+    if (idInput) setTimeout(function () { idInput.focus(); }, 40);
+  }
+
+  function closeSignInModal() {
+    var modal = document.getElementById('signin-modal');
+    if (modal) modal.classList.remove('open');
+  }
+
+  function bindSignInModalEvents() {
+    var modal = document.getElementById('signin-modal');
+    var closeBtn = document.getElementById('btn-signin-close');
+    var sendBtn = document.getElementById('btn-signin-send-otp');
+    var form = document.getElementById('signin-form');
+
+    if (closeBtn) closeBtn.addEventListener('click', closeSignInModal);
+    if (modal) {
+      modal.addEventListener('click', function (e) {
+        if (e.target === modal) closeSignInModal();
+      });
+    }
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        closeSignInModal();
+      }
+    });
+
+    if (sendBtn) {
+      sendBtn.addEventListener('click', function () {
+        var identifier = getValue('signin-identifier');
+        if (!identifier) {
+          showAlert('signin-alert', 'error', 'Enter your registered Email ID or 10-digit Mobile Number.');
+          return;
+        }
+        clearAlert('signin-alert');
+        sendBtn.disabled = true;
+        sendBtn.innerHTML = '<span class="spinner"></span> Sending...';
+
+        google.script.run
+          .withSuccessHandler(function (res) {
+            sendBtn.disabled = false;
+            sendBtn.textContent = 'Resend OTP';
+            if (res && res.ok) {
+              var otpStep = document.getElementById('signin-otp-step');
+              var verifyBtn = document.getElementById('btn-signin-verify');
+              var demoNote = document.getElementById('signin-demo-note');
+              var otpInput = document.getElementById('signin-otp-input');
+              if (otpStep) otpStep.style.display = 'block';
+              if (verifyBtn) verifyBtn.style.display = 'inline-flex';
+              if (demoNote) {
+                if (res.demoOtp) {
+                  demoNote.style.display = 'block';
+                  demoNote.textContent = 'Demo Login OTP: ' + res.demoOtp;
+                } else {
+                  demoNote.style.display = 'none';
+                }
+              }
+              showAlert('signin-alert', 'success', res.message || 'Login OTP sent.');
+              if (otpInput) otpInput.focus();
+            } else {
+              showAlert('signin-alert', 'error', (res && res.error) || 'Could not send login OTP.');
+            }
+          })
+          .withFailureHandler(function (err) {
+            sendBtn.disabled = false;
+            sendBtn.textContent = 'Send Login OTP';
+            showAlert('signin-alert', 'error', (err && err.message) || 'Error sending login OTP.');
+          })
+          .sendLoginOtp(identifier);
+      });
+    }
+
+    if (form) {
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var identifier = getValue('signin-identifier');
+        var otp = getValue('signin-otp-input').replace(/\D/g, '');
+        var verifyBtn = document.getElementById('btn-signin-verify');
+        if (!identifier || !/^\d{6}$/.test(otp)) {
+          showAlert('signin-alert', 'error', 'Enter your identifier and 6-digit Login OTP.');
+          return;
+        }
+        clearAlert('signin-alert');
+        if (verifyBtn) {
+          verifyBtn.disabled = true;
+          verifyBtn.innerHTML = '<span class="spinner"></span> Signing in...';
+        }
+
+        google.script.run
+          .withSuccessHandler(function (res) {
+            if (verifyBtn) {
+              verifyBtn.disabled = false;
+              verifyBtn.textContent = 'Verify & Sign In';
+            }
+            if (res && res.ok && res.sessionToken && res.dashboard) {
+              state.sessionToken = res.sessionToken;
+              state.dashboard = res.dashboard;
+              state.dashTeamsLoaded = false;
+              try { sessionStorage.setItem(SESSION_STORAGE_KEY, res.sessionToken); } catch (err) {}
+              closeSignInModal();
+              openDashboardView();
+              showToast('Signed in as ' + res.dashboard.student.fullName);
+            } else {
+              showAlert('signin-alert', 'error', (res && res.error) || 'Invalid OTP.');
+            }
+          })
+          .withFailureHandler(function (err) {
+            if (verifyBtn) {
+              verifyBtn.disabled = false;
+              verifyBtn.textContent = 'Verify & Sign In';
+            }
+            showAlert('signin-alert', 'error', (err && err.message) || 'Sign-in failed.');
+          })
+          .verifyLoginOtp(identifier, otp);
+      });
+    }
+  }
+
+  function handleSignOut() {
+    var tok = state.sessionToken;
+    clearLocalSession();
+    if (tok) {
+      try { google.script.run.signOutSession(tok); } catch (e) {}
+    }
+    updateUrlParam({});
+    state.mode = 'create';
+    render();
+    showLandingPage();
+    showToast('Signed out.');
+  }
+
+  function openDashboardView(skipScroll) {
+    if (!state.sessionToken || !state.dashboard) {
+      openSignInModal();
+      return;
+    }
+    state.mode = 'dashboard';
+    render();
+    loadDashboardTeams('');
+    if (!skipScroll) scrollToRegisterSection();
+  }
+
+  // ==================== STUDENT DASHBOARD VIEW ====================
+
+  function buildStageStepperHtml(team) {
+    var stage = (team && team.competitionStage) || 'Registered';
+    var p2Group = (team && team.phase2Group) || '';
+    var stages = ['Registered', 'Shortlisted for Phase II', 'Assigned Group A-E', 'Finalist'];
+    var activeIdx = 0;
+    if (stage === 'Shortlisted for Phase II') activeIdx = 1;
+    else if (stage === 'Assigned Group A-E') activeIdx = 2;
+    else if (stage === 'Finalist' || stage === 'Winner') activeIdx = 3;
+
+    var labels = [
+      'Registered',
+      'Shortlisted for Phase II',
+      p2Group ? ('Assigned Group ' + p2Group) : 'Assigned Group A–E',
+      stage === 'Winner' ? 'Finalist (Winner)' : 'Finalist'
+    ];
+
+    return '<div class="stage-stepper">' + stages.map(function (_s, idx) {
+      var cls = idx < activeIdx ? 'done' : (idx === activeIdx ? (idx === 3 ? 'done' : 'active') : '');
+      var icon = idx < activeIdx ? '&#10003;' : String(idx + 1);
+      return '<div class="stage-step ' + cls + '"><span class="stage-dot">' + icon + '</span><span>' + escapeHtml(labels[idx]) + '</span></div>';
+    }).join('') + '</div>';
+  }
+
+  function startPhase1Countdown() {
+    var targetIso = BOOT.phase1DatetimeIso || '2027-01-31T11:30:00+05:30';
+    var targetMs = new Date(targetIso).getTime();
+
+    function tick() {
+      var dEl = document.getElementById('cd-days');
+      var hEl = document.getElementById('cd-hours');
+      var mEl = document.getElementById('cd-mins');
+      var sEl = document.getElementById('cd-secs');
+      if (!dEl || !hEl || !mEl || !sEl) return;
+
+      var diff = Math.max(0, targetMs - Date.now());
+      var days = Math.floor(diff / 86400000);
+      var hours = Math.floor((diff % 86400000) / 3600000);
+      var mins = Math.floor((diff % 3600000) / 60000);
+      var secs = Math.floor((diff % 60000) / 1000);
+
+      dEl.textContent = String(days);
+      hEl.textContent = (hours < 10 ? '0' : '') + hours;
+      mEl.textContent = (mins < 10 ? '0' : '') + mins;
+      sEl.textContent = (secs < 10 ? '0' : '') + secs;
+    }
+
+    tick();
+    state.countdownTimer = setInterval(tick, 1000);
+  }
+
+  function downloadParticipationCertificate(dash) {
+    var s = dash.student;
+    var team = dash.team || {};
+    var teamName = team.groupName || 'OUT Smart Squad';
+    var college = team.primaryCollege || s.college || 'UG College';
+    var stage = team.competitionStage || 'Registered';
+    var slug = team.slug || 'participant';
+
+    var svg = [
+      '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="840" viewBox="0 0 1200 840">',
+        '<rect width="1200" height="840" fill="#F4F8FC"/>',
+        '<rect x="36" y="36" width="1128" height="768" rx="18" fill="#FFFFFF" stroke="#0B3C6D" stroke-width="6"/>',
+        '<rect x="54" y="54" width="1092" height="732" rx="12" fill="none" stroke="#E5001E" stroke-width="2" stroke-dasharray="8 6"/>',
+        '<rect x="54" y="54" width="1092" height="120" rx="12" fill="#0B3C6D"/>',
+        '<text x="600" y="112" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="44" fill="#FFFFFF">OUT<tspan fill="#F59E0B" font-style="italic">Smart</tspan></text>',
+        '<text x="600" y="148" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="18" fill="#E8F1FB" letter-spacing="3">QUIZ BY NEXT IAS</text>',
+        '<text x="600" y="255" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="38" fill="#10243E">CERTIFICATE OF PARTICIPATION</text>',
+        '<text x="600" y="295" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#5B6B82">&ldquo;Where Raw Talent Meets Its True Potential.&rdquo;</text>',
+        '<text x="600" y="365" text-anchor="middle" font-family="Arial, sans-serif" font-size="20" fill="#33465F">This is to certify that</text>',
+        '<text x="600" y="425" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="42" fill="#0B3C6D">' + escapeHtml(s.fullName) + '</text>',
+        '<line x1="300" y1="444" x2="900" y2="444" stroke="#C9D6E6" stroke-width="2"/>',
+        '<text x="600" y="492" text-anchor="middle" font-family="Arial, sans-serif" font-size="21" fill="#33465F">representing Team <tspan font-weight="700" fill="#10243E">' + escapeHtml(teamName) + '</tspan> (' + escapeHtml(s.role) + ')</text>',
+        '<text x="600" y="532" text-anchor="middle" font-family="Arial, sans-serif" font-size="20" fill="#005BA5" font-weight="700">' + escapeHtml(college) + '</text>',
+        '<text x="600" y="585" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" fill="#33465F">is an officially registered UG participant in OUT Smart — Quiz by NEXT IAS.</text>',
+        '<text x="600" y="620" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" font-weight="700" fill="#E5001E">Current Competition Status: ' + escapeHtml(stage) + '</text>',
+        '<text x="220" y="725" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" font-weight="700" fill="#10243E">NEXT IAS Academic Board</text>',
+        '<line x1="110" y1="700" x2="330" y2="700" stroke="#5B6B82" stroke-width="1.5"/>',
+        '<text x="600" y="725" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" fill="#5B6B82">Team Handle: @' + escapeHtml(slug) + ' | Preview Certificate Placeholder</text>',
+        '<text x="980" y="725" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" font-weight="700" fill="#10243E">OUT Smart Organizing Committee</text>',
+        '<line x1="850" y1="700" x2="1110" y2="700" stroke="#5B6B82" stroke-width="1.5"/>',
+      '</svg>'
+    ].join('');
+
+    var blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'OUTSmart-Certificate-' + slug + '.svg';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    showToast('Participation certificate downloaded!');
+  }
+
+  function buildDashboardHtml(dash) {
+    var s = dash.student;
+    var team = dash.team;
+    var teammates = dash.teammates || [];
+    var isCaptain = s.role === 'Captain' && Boolean(team);
+
+    var countdownHtml = [
+      '<div class="countdown-card">',
+        '<div>',
+          '<div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:#fcd34d;">Phase I &mdash; Written Qualifier</div>',
+          '<div style="font-size:16px;font-weight:800;margin-top:2px;">31st January | 11:30 AM &ndash; 1:30 PM IST</div>',
+          '<div style="font-size:12.5px;color:#e8f1fb;margin-top:2px;">Taken via Team Captain &bull; Top 25 teams qualify for Phase II</div>',
+        '</div>',
+        '<div id="dash-countdown" class="countdown-digits" aria-label="Countdown to Phase I">',
+          '<div class="cd-unit"><strong id="cd-days">--</strong><span>Days</span></div>',
+          '<div class="cd-unit"><strong id="cd-hours">--</strong><span>Hrs</span></div>',
+          '<div class="cd-unit"><strong id="cd-mins">--</strong><span>Min</span></div>',
+          '<div class="cd-unit"><strong id="cd-secs">--</strong><span>Sec</span></div>',
+        '</div>',
+      '</div>'
+    ].join('');
+
+    var teamBlockHtml = '';
+    if (team) {
+      var isReady = Boolean(team.isLocked || team.memberCount >= 3 || team.status === 'READY');
+      var statusBadgeClass = isReady ? 'ready' : 'incomplete';
+      var statusLabel = isReady ? ('READY &bull; ' + team.memberCount + '/3') : ('INCOMPLETE &bull; ' + team.memberCount + '/3');
+      var inviteUrl = resolveInviteUrl(team);
+      var shareBlock = '';
+      if (!isReady) {
+        var remaining = Math.max(0, 3 - team.memberCount);
+        var waText = 'Join my OUT Smart (Quiz by NEXT IAS) quiz team "' + team.groupName + '"! ' +
+          remaining + ' spot' + (remaining === 1 ? '' : 's') + ' left: ' + inviteUrl;
+        shareBlock = [
+          '<div class="invite-share-box">',
+            '<h4 class="invite-share-title">Share Invite Link (' + team.memberCount + '/3 Joined)</h4>',
+            '<div class="invite-link-row">',
+              '<input type="text" id="dash-invite-url" class="invite-link-input" readonly value="' + escapeHtml(inviteUrl) + '" />',
+              '<button type="button" id="btn-dash-copy-invite" class="btn btn-navy btn-sm">Copy Link</button>',
+              '<a href="https://wa.me/?text=' + encodeURIComponent(waText) + '" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-sm">Share on WhatsApp</a>',
+              '<button type="button" id="btn-dash-open-invite" class="btn btn-outline btn-sm">Send SMS / Email Invite</button>',
+            '</div>',
+          '</div>'
+        ].join('');
+      }
+
+      teamBlockHtml = [
+        '<div class="dash-subcard">',
+          '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:8px;">',
+            '<div>',
+              '<h3 class="dash-subcard-title" style="font-size:18px;">' + escapeHtml(team.groupName) + '</h3>',
+              '<div class="team-search-meta">',
+                'Handle: <strong>@' + escapeHtml(team.slug) + '</strong> &bull; Your Role: <strong>' + escapeHtml(s.role) + '</strong>',
+                (team.phase2Group ? (' &bull; Phase II: <strong style="color:#e5001e;">Group ' + escapeHtml(team.phase2Group) + '</strong>') : ''),
+              '</div>',
+            '</div>',
+            '<span class="status-pill ' + statusBadgeClass + '">' + statusLabel + '</span>',
+          '</div>',
+          buildStageStepperHtml(team),
+          buildThreeSlotsHtml(team.roster || [], isReady),
+          shareBlock,
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;">',
+            '<button type="button" id="btn-dash-download-cert" class="btn btn-navy btn-sm">Download Participation Certificate</button>',
+            '<button type="button" id="btn-dash-leave-team" class="btn btn-outline btn-sm">Leave Current Team</button>',
+          '</div>',
+        '</div>'
+      ].join('');
+    } else {
+      teamBlockHtml = [
+        '<div class="dash-subcard">',
+          '<h3 class="dash-subcard-title">You are currently not in a team</h3>',
+          '<p class="dash-subcard-desc">Search by team handle below to join an existing squad, or register a new 3-member UG team.</p>',
+          '<button type="button" id="btn-dash-create-team" class="btn btn-primary btn-sm">+ Register a New Team</button>',
+        '</div>'
+      ].join('');
+    }
+
+    var captainBlockHtml = '';
+    if (isCaptain) {
+      var otherMembers = teammates.filter(function (m) { return !m.isMe; });
+      var transferHtml = otherMembers.length
+        ? [
+            '<div class="lookup-row" style="margin-top:6px;">',
+              '<select id="dash-new-captain-select" aria-label="Select teammate to make Captain">',
+                otherMembers.map(function (m) {
+                  return '<option value="' + escapeHtml(m.email) + '">' + escapeHtml(m.fullName) + ' (' + escapeHtml(m.email) + ')</option>';
+                }).join(''),
+              '</select>',
+              '<button type="button" id="btn-dash-transfer-captain" class="btn btn-navy btn-sm" style="white-space:nowrap;">Make Captain</button>',
+            '</div>'
+          ].join('')
+        : '<p class="field-hint" style="margin:6px 0 0;">Invite or add teammates before transferring captaincy.</p>';
+
+      captainBlockHtml = [
+        '<div class="dash-subcard">',
+          '<h3 class="dash-subcard-title">Captain Controls (Edit Team &amp; Change Captain)</h3>',
+          '<p class="dash-subcard-desc">As Team Captain, you can rename your squad or transfer Captain role to a teammate.</p>',
+          '<div class="dash-two-col">',
+            '<div>',
+              '<label for="dash-edit-team-name">Edit Team Name</label>',
+              '<div class="lookup-row" style="margin-top:6px;">',
+                '<input type="text" id="dash-edit-team-name" maxlength="80" value="' + escapeHtml(team.groupName) + '" />',
+                '<button type="button" id="btn-dash-save-name" class="btn btn-primary btn-sm">Save</button>',
+              '</div>',
+            '</div>',
+            '<div>',
+              '<label for="dash-new-captain-select">Change / Transfer Captain</label>',
+              transferHtml,
+            '</div>',
+          '</div>',
+        '</div>'
+      ].join('');
+    }
+
+    return [
+      '<div class="card-header">',
+        '<div>',
+          '<h2 class="card-title">Student / Captain Dashboard &mdash; ' + escapeHtml(s.fullName) + '</h2>',
+          '<p class="card-subtitle">',
+            escapeHtml(s.email) + ' &bull; +91-' + escapeHtml(s.phone) + ' <strong style="color:#065f46;">(Verified &#10003;)</strong> &bull; ' + escapeHtml(s.college),
+          '</p>',
+        '</div>',
+        '<button type="button" id="btn-dash-back-register" class="btn btn-outline btn-sm">Registration Form</button>',
+      '</div>',
+
+      '<div id="dash-alert" class="alert" role="alert"></div>',
+
+      '<div class="dash-stack">',
+        countdownHtml,
+        teamBlockHtml,
+        captainBlockHtml,
+
+        '<div class="dash-subcard">',
+          '<h3 class="dash-subcard-title">Find Team by Handle / Username &amp; Join Another Team</h3>',
+          '<p class="dash-subcard-desc">',
+            'Search by team username (e.g. <code>team_chanakya</code>) to view squads and switch/join any team with open slots (&lt; 3/3).',
+          '</p>',
+          '<form id="dash-search-form" class="lookup-row" novalidate>',
+            '<input type="text" id="dash-search-input" placeholder="Search by @handle or team name (leave empty to list all)" autocomplete="off" />',
+            '<button type="submit" id="btn-dash-search" class="btn btn-navy btn-sm">Find Team</button>',
+          '</form>',
+          '<div id="dash-search-results" class="team-search-list">',
+            '<p class="field-hint">Loading available teams...</p>',
+          '</div>',
+        '</div>',
+      '</div>'
+    ].join('');
+  }
+
+  function bindDashboardEvents(dash) {
+    startPhase1Countdown();
+
+    var certBtn = document.getElementById('btn-dash-download-cert');
+    if (certBtn) {
+      certBtn.addEventListener('click', function () {
+        downloadParticipationCertificate(dash);
+      });
+    }
+
+    var backBtn = document.getElementById('btn-dash-back-register');
+    if (backBtn) {
+      backBtn.addEventListener('click', function () {
+        switchToCreateMode();
+      });
+    }
+
+    var createTeamBtn = document.getElementById('btn-dash-create-team');
+    if (createTeamBtn) {
+      createTeamBtn.addEventListener('click', function () {
+        switchToCreateMode();
+      });
+    }
+
+    var copyBtn = document.getElementById('btn-dash-copy-invite');
+    var urlInput = document.getElementById('dash-invite-url');
+    if (copyBtn && urlInput) {
+      copyBtn.addEventListener('click', function () {
+        copyTextToClipboard(urlInput.value);
+      });
+    }
+
+    var openInvMgrBtn = document.getElementById('btn-dash-open-invite');
+    if (openInvMgrBtn && dash.team && dash.team.slug) {
+      openInvMgrBtn.addEventListener('click', function () {
+        state.justCreatedSlug = dash.team.slug;
+        openGroupBySlug(dash.team.slug);
+      });
+    }
+
+    var saveNameBtn = document.getElementById('btn-dash-save-name');
+    if (saveNameBtn) {
+      saveNameBtn.addEventListener('click', function () {
+        var newName = getValue('dash-edit-team-name');
+        clearAlert('dash-alert');
+        saveNameBtn.disabled = true;
+        saveNameBtn.textContent = 'Saving...';
+        google.script.run
+          .withSuccessHandler(function (res) {
+            saveNameBtn.disabled = false;
+            saveNameBtn.textContent = 'Save';
+            if (res && res.ok && res.dashboard) {
+              state.dashboard = res.dashboard;
+              render();
+              showToast(res.message || 'Team name updated!');
+            } else {
+              handleDashError(res);
+            }
+          })
+          .withFailureHandler(function (err) {
+            saveNameBtn.disabled = false;
+            saveNameBtn.textContent = 'Save';
+            showAlert('dash-alert', 'error', (err && err.message) || 'Could not update team name.');
+          })
+          .updateTeamName(state.sessionToken, newName);
+      });
+    }
+
+    var transferBtn = document.getElementById('btn-dash-transfer-captain');
+    if (transferBtn) {
+      transferBtn.addEventListener('click', function () {
+        var targetEmail = getValue('dash-new-captain-select');
+        clearAlert('dash-alert');
+        transferBtn.disabled = true;
+        transferBtn.textContent = 'Updating...';
+        google.script.run
+          .withSuccessHandler(function (res) {
+            transferBtn.disabled = false;
+            transferBtn.textContent = 'Make Captain';
+            if (res && res.ok && res.dashboard) {
+              state.dashboard = res.dashboard;
+              render();
+              showToast(res.message || 'Captaincy transferred!');
+            } else {
+              handleDashError(res);
+            }
+          })
+          .withFailureHandler(function (err) {
+            transferBtn.disabled = false;
+            transferBtn.textContent = 'Make Captain';
+            showAlert('dash-alert', 'error', (err && err.message) || 'Could not transfer captaincy.');
+          })
+          .transferCaptaincy(state.sessionToken, targetEmail);
+      });
+    }
+
+    var leaveBtn = document.getElementById('btn-dash-leave-team');
+    if (leaveBtn) {
+      leaveBtn.addEventListener('click', function () {
+        clearAlert('dash-alert');
+        leaveBtn.disabled = true;
+        leaveBtn.textContent = 'Leaving...';
+        google.script.run
+          .withSuccessHandler(function (res) {
+            if (res && res.ok && res.dashboard) {
+              state.dashboard = res.dashboard;
+              render();
+              loadDashboardTeams(getValue('dash-search-input'));
+              showToast(res.message || 'Left current team.');
+            } else {
+              leaveBtn.disabled = false;
+              leaveBtn.textContent = 'Leave Current Team';
+              handleDashError(res);
+            }
+          })
+          .withFailureHandler(function (err) {
+            leaveBtn.disabled = false;
+            leaveBtn.textContent = 'Leave Current Team';
+            showAlert('dash-alert', 'error', (err && err.message) || 'Could not leave team.');
+          })
+          .leaveCurrentTeam(state.sessionToken);
+      });
+    }
+
+    var searchForm = document.getElementById('dash-search-form');
+    if (searchForm) {
+      searchForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        loadDashboardTeams(getValue('dash-search-input'));
+      });
+    }
+
+    if (state.dashTeamsLoaded) {
+      renderDashboardTeamResults(state.dashTeams);
+    }
+  }
+
+  function loadDashboardTeams(query) {
+    var listEl = document.getElementById('dash-search-results');
+    if (listEl) {
+      listEl.innerHTML = '<div style="display:flex;align-items:center;gap:8px;color:#5b6b82;font-size:13px;"><span class="spinner spinner-dark"></span> Searching teams...</div>';
+    }
+    google.script.run
+      .withSuccessHandler(function (res) {
+        if (res && res.ok) {
+          state.dashTeams = res.teams || [];
+          state.dashTeamsLoaded = true;
+          renderDashboardTeamResults(state.dashTeams);
+        } else {
+          handleDashError(res);
+        }
+      })
+      .withFailureHandler(function (err) {
+        if (listEl) listEl.innerHTML = '<p class="field-hint">Unable to load teams.</p>';
+      })
+      .searchTeamsByHandle(state.sessionToken, query || '');
+  }
+
+  function renderDashboardTeamResults(teams) {
+    var listEl = document.getElementById('dash-search-results');
+    if (!listEl) return;
+    if (!teams || !teams.length) {
+      listEl.innerHTML = '<p class="field-hint">No matching teams found. Try another handle or create a new team.</p>';
+      return;
+    }
+
+    var hasCurrentTeam = Boolean(state.dashboard && state.dashboard.student && state.dashboard.student.slug);
+    var myCollege = (state.dashboard && state.dashboard.student && state.dashboard.student.college) || '';
+    listEl.innerHTML = teams.map(function (t) {
+      var sameCol = !myCollege || normalizeCollege(t.primaryCollege) === normalizeCollege(myCollege);
+      var actionHtml = '';
+      if (t.isMyTeam) {
+        actionHtml = '<span class="status-pill ready">Current Team</span>';
+      } else if (t.isFull) {
+        actionHtml = '<button type="button" class="btn btn-outline btn-sm" disabled>Team Full (3/3)</button>';
+      } else if (!sameCol) {
+        actionHtml = '<button type="button" class="btn btn-outline btn-sm" disabled title="Same-college eligibility rule">Different College</button>';
+      } else {
+        var label = hasCurrentTeam ? 'Switch to Team' : 'Join Team';
+        actionHtml = '<button type="button" class="btn btn-primary btn-sm btn-dash-switch" data-slug="' + escapeHtml(t.slug) + '">' + label + '</button>';
+      }
+
+      return [
+        '<div class="team-search-item">',
+          '<div class="team-search-info">',
+            '<strong>' + escapeHtml(t.groupName) + ' <span style="color:#005ba5;font-weight:700;">@' + escapeHtml(t.slug) + '</span></strong>',
+            '<div class="team-search-meta">',
+              escapeHtml(t.primaryCollege) + ' &bull; ' + escapeHtml(t.memberCount) + '/3 (' + escapeHtml(t.status) + ')',
+            '</div>',
+          '</div>',
+          '<div>' + actionHtml + '</div>',
+        '</div>'
+      ].join('');
+    }).join('');
+
+    var switchBtns = listEl.querySelectorAll('.btn-dash-switch');
+    for (var i = 0; i < switchBtns.length; i++) {
+      switchBtns[i].addEventListener('click', function () {
+        var targetSlug = this.getAttribute('data-slug');
+        switchStudentTeamAction(targetSlug, this);
+      });
+    }
+  }
+
+  function switchStudentTeamAction(targetSlug, btnEl) {
+    clearAlert('dash-alert');
+    if (btnEl) {
+      btnEl.disabled = true;
+      btnEl.textContent = 'Switching...';
+    }
+    google.script.run
+      .withSuccessHandler(function (res) {
+        if (res && res.ok && res.dashboard) {
+          state.dashboard = res.dashboard;
+          render();
+          loadDashboardTeams(getValue('dash-search-input'));
+          showToast(res.message || 'Team updated!');
+        } else {
+          if (btnEl) {
+            btnEl.disabled = false;
+            btnEl.textContent = 'Switch to Team';
+          }
+          handleDashError(res);
+        }
+      })
+      .withFailureHandler(function (err) {
+        if (btnEl) {
+          btnEl.disabled = false;
+          btnEl.textContent = 'Switch to Team';
+        }
+        showAlert('dash-alert', 'error', (err && err.message) || 'Could not switch teams.');
+      })
+      .switchStudentTeam(state.sessionToken, targetSlug);
+  }
+
+  function handleDashError(res) {
+    if (res && res.authError) {
+      clearLocalSession();
+      openSignInModal();
+      showAlert('signin-alert', 'error', res.error || 'Session expired. Please sign in again.');
+      return;
+    }
+    showAlert('dash-alert', 'error', (res && res.error) || 'Action failed.');
+  }
+
+  // ==================== ADMIN AUTH & DASHBOARD (TOP 25 & GROUP A-E) ====================
+
+  function restoreAdminSessionIfPresent() {
+    var saved = '';
+    try { saved = sessionStorage.getItem(ADMIN_STORAGE_KEY) || ''; } catch (e) {}
+    if (!saved) return;
+    state.adminToken = saved;
+    google.script.run
+      .withSuccessHandler(function (res) {
+        if (res && res.ok && res.dashboard) {
+          state.adminDashboard = res.dashboard;
+          if (BOOT.isAdminMode) {
+            openAdminDashboardView();
+          }
+        } else {
+          state.adminToken = '';
+          try { sessionStorage.removeItem(ADMIN_STORAGE_KEY); } catch (e) {}
+        }
+      })
+      .getAdminDashboard(saved);
+  }
+
+  function buildAdminLoginHtml() {
+    return [
+      '<div class="admin-login-box">',
+        '<div class="card-header" style="margin-bottom:18px;">',
+          '<div>',
+            '<h2 class="card-title">OUT Smart Admin Console</h2>',
+            '<p class="card-subtitle">Sign in with your Admin Passcode to view all teams, colleges, and participants, shortlist Top 25, and assign Phase II Groups A–E.</p>',
+          '</div>',
+        '</div>',
+        '<div id="admin-page-alert" class="alert" role="alert"></div>',
+        '<form id="admin-page-login-form" novalidate>',
+          '<div class="field" style="margin-bottom:16px;">',
+            '<label for="admin-passcode-input">Admin Passcode<span class="req">*</span></label>',
+            '<input type="password" id="admin-passcode-input" placeholder="Enter Admin Passcode" required />',
+          '</div>',
+          '<button type="submit" id="btn-admin-submit" class="btn btn-navy btn-block">Sign In to Admin Dashboard</button>',
+        '</form>',
+      '</div>'
+    ].join('');
+  }
+
+  function bindAdminLoginEvents() {
+    var form = document.getElementById('admin-page-login-form');
+    var inp = document.getElementById('admin-passcode-input');
+    if (inp) setTimeout(function () { inp.focus(); }, 40);
+    if (form) {
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var code = getValue('admin-passcode-input');
+        var btn = document.getElementById('btn-admin-submit');
+        if (!code) {
+          showAlert('admin-page-alert', 'error', 'Enter the Admin passcode.');
+          return;
+        }
+        clearAlert('admin-page-alert');
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = 'Verifying...';
+        }
+        google.script.run
+          .withSuccessHandler(function (res) {
+            if (btn) {
+              btn.disabled = false;
+              btn.textContent = 'Sign In to Admin Dashboard';
+            }
+            if (res && res.ok && res.adminToken && res.dashboard) {
+              state.adminToken = res.adminToken;
+              state.adminDashboard = res.dashboard;
+              try { sessionStorage.setItem(ADMIN_STORAGE_KEY, res.adminToken); } catch (err) {}
+              openAdminDashboardView();
+              showToast('Admin dashboard unlocked!');
+            } else {
+              showAlert('admin-page-alert', 'error', (res && res.error) || 'Invalid Admin passcode.');
+            }
+          })
+          .withFailureHandler(function (err) {
+            if (btn) {
+              btn.disabled = false;
+              btn.textContent = 'Sign In to Admin Dashboard';
+            }
+            showAlert('admin-page-alert', 'error', (err && err.message) || 'Admin sign-in failed.');
+          })
+          .verifyAdminPasscode(code);
+      });
+    }
+  }
+
+  function openAdminLoginPage() {
+    state.mode = 'admin_login';
+    updateUrlParam({ admin: '1' });
+    render();
+    showPortalPage('OUT Smart — Admin Sign In');
+  }
+
+  function openAdminDashboardView() {
+    state.mode = 'admin';
+    updateUrlParam({ admin: '1' });
+    render();
+    showPortalPage('OUT Smart — Admin Dashboard');
+  }
+
+  function filterAdminTeams(adminDash) {
+    var fQ = String(state.adminFilters.q || '').trim().toLowerCase();
+    var fCollege = state.adminFilters.college || '';
+    var fStage = state.adminFilters.stage || '';
+    var fGroup = state.adminFilters.group || '';
+
+    return (adminDash.teams || []).filter(function (t) {
+      if (fCollege && t.primaryCollege !== fCollege) return false;
+      if (fStage && t.competitionStage !== fStage) return false;
+      if (fGroup && t.phase2Group !== fGroup) return false;
+      if (fQ) {
+        var teamMatch = t.slug.indexOf(fQ) !== -1 ||
+          t.groupName.toLowerCase().indexOf(fQ) !== -1 ||
+          t.primaryCollege.toLowerCase().indexOf(fQ) !== -1;
+        var memberMatch = (t.members || []).some(function (m) {
+          return (m.fullName && m.fullName.toLowerCase().indexOf(fQ) !== -1) ||
+            (m.email && m.email.toLowerCase().indexOf(fQ) !== -1) ||
+            (m.phone && String(m.phone).indexOf(fQ) !== -1) ||
+            (m.college && m.college.toLowerCase().indexOf(fQ) !== -1);
+        });
+        if (!teamMatch && !memberMatch) return false;
+      }
+      return true;
+    });
+  }
+
+  function buildAdminDashboardHtml(adminDash) {
+    var st = adminDash.stats || {};
+    var gc = st.groupCounts || { A: 0, B: 0, C: 0, D: 0, E: 0 };
+    var groups = BOOT.phase2Groups || ['A', 'B', 'C', 'D', 'E'];
+    var stages = BOOT.competitionStages || ['Registered', 'Shortlisted for Phase II', 'Assigned Group A-E', 'Finalist', 'Winner'];
+
+    var allTeams = adminDash.teams || [];
+    var collegeMap = {};
+    allTeams.forEach(function (t) {
+      if (t.primaryCollege) collegeMap[t.primaryCollege] = true;
+    });
+    var collegesList = Object.keys(collegeMap).sort();
+
+    var fQ = String(state.adminFilters.q || '');
+    var fCollege = state.adminFilters.college || '';
+    var fStage = state.adminFilters.stage || '';
+    var fGroup = state.adminFilters.group || '';
+    var filtered = filterAdminTeams(adminDash);
+
+    var activeTab = state.adminTab || 'teams';
+    var tabContentHtml = '';
+
+    if (activeTab === 'teams') {
+      tabContentHtml = filtered.length
+        ? '<div class="team-search-list">' + filtered.map(function (t) {
+            var stageOpts = stages.map(function (opt) {
+              return '<option value="' + escapeHtml(opt) + '"' + (t.competitionStage === opt ? ' selected' : '') + '>' + escapeHtml(opt) + '</option>';
+            }).join('');
+            var groupOpts = ['<option value="">No Group</option>'].concat(groups.map(function (g) {
+              return '<option value="' + g + '"' + (t.phase2Group === g ? ' selected' : '') + '>Group ' + g + '</option>';
+            })).join('');
+
+            var rosterHtml = (t.members && t.members.length)
+              ? '<div class="admin-roster-grid">' + t.members.map(function (m) {
+                  return [
+                    '<div class="admin-member-mini">',
+                      '<strong>' + escapeHtml(m.fullName) + ' <span style="color:#005ba5;font-weight:700;">(' + escapeHtml(m.role) + ')</span></strong>',
+                      '<div>' + escapeHtml(m.email) + '</div>',
+                      '<div>+91-' + escapeHtml(m.phone) + ' &bull; ' + escapeHtml(m.course || m.stream || 'UG') + (m.year ? (' (' + escapeHtml(m.year) + ')') : '') + '</div>',
+                    '</div>'
+                  ].join('');
+                }).join('') + '</div>'
+              : '<p class="field-hint" style="margin:0;">No participant rows attached.</p>';
+
+            return [
+              '<div class="admin-team-card" data-slug="' + escapeHtml(t.slug) + '">',
+                '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;">',
+                  '<div>',
+                    '<strong style="font-size:15.5px;color:#0b3c6d;">' + escapeHtml(t.groupName) + '</strong> ',
+                    '<span style="color:#005ba5;font-weight:700;">@' + escapeHtml(t.slug) + '</span>',
+                    '<div class="team-search-meta">',
+                      '<strong>College:</strong> ' + escapeHtml(t.primaryCollege) + ' &bull; ',
+                      '<strong>Stage:</strong> ' + escapeHtml(t.competitionStage) +
+                      (t.phase2Group ? (' &bull; <strong style="color:#e5001e;">Group ' + escapeHtml(t.phase2Group) + '</strong>') : '') +
+                    '</div>',
+                  '</div>',
+                  '<span class="status-pill ' + (t.status === 'READY' ? 'ready' : 'incomplete') + '">' + escapeHtml(t.status) + ' (' + t.memberCount + '/3)</span>',
+                '</div>',
+                rosterHtml,
+                '<div class="admin-team-controls">',
+                  '<input type="number" class="adm-score-inp" placeholder="Phase I Score" value="' + escapeHtml(t.phase1Score) + '" aria-label="Phase I Score" />',
+                  '<select class="adm-stage-sel" aria-label="Competition Stage">' + stageOpts + '</select>',
+                  '<select class="adm-group-sel" aria-label="Phase II Group">' + groupOpts + '</select>',
+                  '<button type="button" class="btn btn-primary btn-sm btn-adm-save" data-slug="' + escapeHtml(t.slug) + '">Save</button>',
+                '</div>',
+              '</div>'
+            ].join('');
+          }).join('') + '</div>'
+        : '<p class="field-hint">No teams match the selected filters.</p>';
+    } else if (activeTab === 'participants') {
+      var participants = [];
+      filtered.forEach(function (t) {
+        (t.members || []).forEach(function (m) {
+          participants.push({ team: t, member: m });
+        });
+      });
+      tabContentHtml = participants.length
+        ? [
+            '<div class="admin-table-wrap">',
+              '<table class="admin-table">',
+                '<thead><tr>',
+                  '<th>#</th><th>Participant</th><th>Role</th><th>Email</th><th>Mobile</th><th>Course / Year</th><th>Team</th><th>College</th><th>Stage</th>',
+                '</tr></thead>',
+                '<tbody>',
+                  participants.map(function (p, idx) {
+                    var m = p.member;
+                    var t = p.team;
+                    return [
+                      '<tr>',
+                        '<td>' + (idx + 1) + '</td>',
+                        '<td><strong>' + escapeHtml(m.fullName) + '</strong></td>',
+                        '<td>' + escapeHtml(m.role) + '</td>',
+                        '<td>' + escapeHtml(m.email) + '</td>',
+                        '<td>+91-' + escapeHtml(m.phone) + '</td>',
+                        '<td>' + escapeHtml((m.course ? m.course + ' / ' : '') + (m.stream || 'UG') + (m.year ? ' (' + m.year + ')' : '')) + '</td>',
+                        '<td><strong>' + escapeHtml(t.groupName) + '</strong><br><span style="color:#005ba5;">@' + escapeHtml(t.slug) + '</span></td>',
+                        '<td>' + escapeHtml(m.college || t.primaryCollege) + '</td>',
+                        '<td>' + escapeHtml(t.competitionStage) + (t.phase2Group ? (' (Grp ' + escapeHtml(t.phase2Group) + ')') : '') + '</td>',
+                      '</tr>'
+                    ].join('');
+                  }).join(''),
+                '</tbody>',
+              '</table>',
+            '</div>'
+          ].join('')
+        : '<p class="field-hint">No participants match the selected filters.</p>';
+    } else {
+      var byCollege = {};
+      filtered.forEach(function (t) {
+        var col = t.primaryCollege || 'Unspecified College';
+        if (!byCollege[col]) {
+          byCollege[col] = { college: col, teams: 0, ready: 0, participants: 0, shortlisted: 0 };
+        }
+        byCollege[col].teams += 1;
+        if (t.status === 'READY') byCollege[col].ready += 1;
+        byCollege[col].participants += t.memberCount;
+        if (t.competitionStage !== 'Registered') byCollege[col].shortlisted += 1;
+      });
+      var collegeRows = Object.keys(byCollege).sort().map(function (k) { return byCollege[k]; });
+
+      tabContentHtml = collegeRows.length
+        ? [
+            '<div class="admin-table-wrap">',
+              '<table class="admin-table">',
+                '<thead><tr>',
+                  '<th>#</th><th>College / University</th><th>Teams</th><th>READY (3/3)</th><th>Participants</th><th>Shortlisted (Phase II+)</th><th>Action</th>',
+                '</tr></thead>',
+                '<tbody>',
+                  collegeRows.map(function (c, idx) {
+                    return [
+                      '<tr>',
+                        '<td>' + (idx + 1) + '</td>',
+                        '<td><strong>' + escapeHtml(c.college) + '</strong></td>',
+                        '<td>' + c.teams + '</td>',
+                        '<td>' + c.ready + '</td>',
+                        '<td>' + c.participants + '</td>',
+                        '<td>' + c.shortlisted + '</td>',
+                        '<td><button type="button" class="btn btn-outline btn-sm btn-adm-col-filter" data-college="' + escapeHtml(c.college) + '">View Teams</button></td>',
+                      '</tr>'
+                    ].join('');
+                  }).join(''),
+                '</tbody>',
+              '</table>',
+            '</div>'
+          ].join('')
+        : '<p class="field-hint">No colleges match the selected filters.</p>';
+    }
+
+    return [
+      '<div class="card-header">',
+        '<div>',
+          '<h2 class="card-title">Admin Dashboard &mdash; Teams, Colleges &amp; Participants</h2>',
+          '<p class="card-subtitle">Inspect registered teams, colleges, and participants; shortlist Top 25 from Phase I and assign Groups A–E.</p>',
+        '</div>',
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;">',
+          '<button type="button" id="btn-adm-refresh" class="btn btn-outline btn-sm">Refresh</button>',
+          '<button type="button" id="btn-adm-export-csv" class="btn btn-navy btn-sm">Export CSV</button>',
+          '<button type="button" id="btn-adm-logout" class="btn btn-outline btn-sm">Lock Admin</button>',
+        '</div>',
+      '</div>',
+
+      '<div id="admin-dash-alert" class="alert" role="alert"></div>',
+
+      '<div class="dash-stack">',
+        '<div class="admin-kpi-grid">',
+          '<div class="admin-kpi"><span>Total Teams (READY)</span><strong>' + escapeHtml(st.totalTeams || 0) + ' (' + escapeHtml(st.readyTeams || 0) + ')</strong></div>',
+          '<div class="admin-kpi"><span>Total Participants</span><strong>' + escapeHtml(st.totalParticipants || 0) + '</strong></div>',
+          '<div class="admin-kpi"><span>Colleges</span><strong>' + escapeHtml(st.uniqueColleges || collegesList.length) + '</strong></div>',
+          '<div class="admin-kpi"><span>Phase II Shortlisted</span><strong>' + escapeHtml(st.shortlistedCount || 0) + ' / ' + escapeHtml(st.maxShortlist || 25) + '</strong></div>',
+        '</div>',
+
+        '<div class="dash-subcard">',
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">',
+            '<div>',
+              '<h3 class="dash-subcard-title">Phase II Group Distribution (5 Teams per Group)</h3>',
+              '<div class="group-pills-row">',
+                groups.map(function (g) {
+                  return '<span class="group-cap-pill">Group ' + g + ': ' + escapeHtml(gc[g] || 0) + '/5</span>';
+                }).join(''),
+              '</div>',
+            '</div>',
+            '<div style="display:flex;gap:8px;flex-wrap:wrap;">',
+              '<button type="button" id="btn-adm-shortlist-25" class="btn btn-navy btn-sm">Auto-Shortlist Top 25</button>',
+              '<button type="button" id="btn-adm-assign-groups" class="btn btn-primary btn-sm">Auto-Assign Groups A–E</button>',
+            '</div>',
+          '</div>',
+        '</div>',
+
+        '<div class="dash-subcard">',
+          '<div class="admin-tabs">',
+            '<button type="button" class="admin-tab-btn' + (activeTab === 'teams' ? ' active' : '') + '" data-tab="teams">Teams &amp; Rosters (' + filtered.length + ')</button>',
+            '<button type="button" class="admin-tab-btn' + (activeTab === 'participants' ? ' active' : '') + '" data-tab="participants">All Participants</button>',
+            '<button type="button" class="admin-tab-btn' + (activeTab === 'colleges' ? ' active' : '') + '" data-tab="colleges">Colleges</button>',
+          '</div>',
+
+          '<div class="admin-filter-grid">',
+            '<input type="text" id="adm-filter-q" value="' + escapeHtml(fQ) + '" placeholder="Search team, @handle, college, student name, email, or phone..." />',
+            '<select id="adm-filter-college" aria-label="Filter by College"><option value="">All Colleges (' + collegesList.length + ')</option>' + collegesList.map(function (c) {
+              return '<option value="' + escapeHtml(c) + '"' + (fCollege === c ? ' selected' : '') + '>' + escapeHtml(c) + '</option>';
+            }).join('') + '</select>',
+            '<select id="adm-filter-stage" aria-label="Filter by Stage"><option value="">All Stages</option>' + stages.map(function (opt) {
+              return '<option value="' + escapeHtml(opt) + '"' + (fStage === opt ? ' selected' : '') + '>' + escapeHtml(opt) + '</option>';
+            }).join('') + '</select>',
+            '<select id="adm-filter-group" aria-label="Filter by Group"><option value="">All Groups</option>' + groups.map(function (g) {
+              return '<option value="' + g + '"' + (fGroup === g ? ' selected' : '') + '>Group ' + g + '</option>';
+            }).join('') + '</select>',
+            '<button type="button" id="btn-adm-clear-filters" class="btn btn-outline btn-sm">Reset</button>',
+          '</div>',
+
+          tabContentHtml,
+        '</div>',
+      '</div>'
+    ].join('');
+  }
+
+  function exportAdminCsv(adminDash) {
+    var filtered = filterAdminTeams(adminDash);
+    var rows = [['Team Handle', 'Team Name', 'College', 'Team Status', 'Stage', 'Phase II Group', 'Phase I Score', 'Role', 'Participant Name', 'Email', 'Phone', 'Course / Year']];
+    function csvCell(v) {
+      var s = String(v == null ? '' : v).replace(/"/g, '""');
+      return '"' + s + '"';
+    }
+    filtered.forEach(function (t) {
+      var members = (t.members && t.members.length) ? t.members : [{}];
+      members.forEach(function (m) {
+        rows.push([
+          t.slug, t.groupName, t.primaryCollege, t.status, t.competitionStage, t.phase2Group, t.phase1Score,
+          m.role || '', m.fullName || '', m.email || '', m.phone || '',
+          (m.course ? m.course + ' / ' : '') + (m.stream || '') + (m.year ? ' (' + m.year + ')' : '')
+        ]);
+      });
+    });
+    var csv = rows.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n');
+    var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'outsmart-teams-participants.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    showToast('Exported CSV (' + filtered.length + ' teams)!');
+  }
+
+  function bindAdminDashboardEvents(adminDash) {
+    var refreshBtn = document.getElementById('btn-adm-refresh');
+    if (refreshBtn) {
+      refreshBtn.addEventListener('click', function () {
+        refreshBtn.disabled = true;
+        refreshBtn.textContent = 'Refreshing...';
+        google.script.run
+          .withSuccessHandler(function (res) {
+            refreshBtn.disabled = false;
+            refreshBtn.textContent = 'Refresh';
+            if (res && res.ok && res.dashboard) {
+              state.adminDashboard = res.dashboard;
+              render();
+              showToast('Admin data refreshed.');
+            } else if (res && res.authError) {
+              state.adminToken = '';
+              openAdminLoginPage();
+            }
+          })
+          .withFailureHandler(function () {
+            refreshBtn.disabled = false;
+            refreshBtn.textContent = 'Refresh';
+          })
+          .getAdminDashboard(state.adminToken);
+      });
+    }
+
+    var exportBtn = document.getElementById('btn-adm-export-csv');
+    if (exportBtn) {
+      exportBtn.addEventListener('click', function () {
+        exportAdminCsv(adminDash);
+      });
+    }
+
+    var logoutBtn = document.getElementById('btn-adm-logout');
+    if (logoutBtn) {
+      logoutBtn.addEventListener('click', function () {
+        state.adminToken = '';
+        state.adminDashboard = null;
+        try { sessionStorage.removeItem(ADMIN_STORAGE_KEY); } catch (e) {}
+        openAdminLoginPage();
+        showToast('Admin session locked.');
+      });
+    }
+
+    var tabBtns = document.querySelectorAll('.admin-tab-btn');
+    for (var tIdx = 0; tIdx < tabBtns.length; tIdx++) {
+      tabBtns[tIdx].addEventListener('click', function () {
+        state.adminTab = this.getAttribute('data-tab') || 'teams';
+        render();
+      });
+    }
+
+    var colFilterBtns = document.querySelectorAll('.btn-adm-col-filter');
+    for (var cIdx = 0; cIdx < colFilterBtns.length; cIdx++) {
+      colFilterBtns[cIdx].addEventListener('click', function () {
+        state.adminFilters.college = this.getAttribute('data-college') || '';
+        state.adminTab = 'teams';
+        render();
+      });
+    }
+
+    var filterQ = document.getElementById('adm-filter-q');
+    var filterCollege = document.getElementById('adm-filter-college');
+    var filterStage = document.getElementById('adm-filter-stage');
+    var filterGroup = document.getElementById('adm-filter-group');
+    var resetBtn = document.getElementById('btn-adm-clear-filters');
+
+    if (filterQ) {
+      filterQ.addEventListener('input', function () {
+        state.adminFilters.q = filterQ.value;
+        render();
+        var el = document.getElementById('adm-filter-q');
+        if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+      });
+    }
+    if (filterCollege) {
+      filterCollege.addEventListener('change', function () {
+        state.adminFilters.college = filterCollege.value;
+        render();
+      });
+    }
+    if (filterStage) {
+      filterStage.addEventListener('change', function () {
+        state.adminFilters.stage = filterStage.value;
+        render();
+      });
+    }
+    if (filterGroup) {
+      filterGroup.addEventListener('change', function () {
+        state.adminFilters.group = filterGroup.value;
+        render();
+      });
+    }
+    if (resetBtn) {
+      resetBtn.addEventListener('click', function () {
+        state.adminFilters = { q: '', college: '', stage: '', group: '' };
+        render();
+      });
+    }
+
+    var shortlistBtn = document.getElementById('btn-adm-shortlist-25');
+    if (shortlistBtn) {
+      shortlistBtn.addEventListener('click', function () {
+        runAdminBulkAction('shortlist_top25', shortlistBtn, 'Auto-Shortlist Top 25');
+      });
+    }
+
+    var assignBtn = document.getElementById('btn-adm-assign-groups');
+    if (assignBtn) {
+      assignBtn.addEventListener('click', function () {
+        runAdminBulkAction('assign_groups', assignBtn, 'Auto-Assign Groups A–E');
+      });
+    }
+
+    var saveBtns = document.querySelectorAll('.btn-adm-save');
+    for (var i = 0; i < saveBtns.length; i++) {
+      saveBtns[i].addEventListener('click', function () {
+        var card = this.closest('.admin-team-card');
+        var slug = this.getAttribute('data-slug');
+        if (!card || !slug) return;
+        var scoreVal = (card.querySelector('.adm-score-inp') || {}).value;
+        var stageVal = (card.querySelector('.adm-stage-sel') || {}).value;
+        var groupVal = (card.querySelector('.adm-group-sel') || {}).value;
+        var btn = this;
+        btn.disabled = true;
+        btn.textContent = 'Saving...';
+        clearAlert('admin-dash-alert');
+
+        google.script.run
+          .withSuccessHandler(function (res) {
+            btn.disabled = false;
+            btn.textContent = 'Save';
+            if (res && res.ok && res.dashboard) {
+              state.adminDashboard = res.dashboard;
+              render();
+              showToast(res.message || 'Saved!');
+            } else {
+              if (res && res.authError) {
+                state.adminToken = '';
+                openAdminLoginPage();
+                return;
+              }
+              showAlert('admin-dash-alert', 'error', (res && res.error) || 'Update failed.');
+            }
+          })
+          .withFailureHandler(function (err) {
+            btn.disabled = false;
+            btn.textContent = 'Save';
+            showAlert('admin-dash-alert', 'error', (err && err.message) || 'Error updating team.');
+          })
+          .adminUpdateTeamPhase(state.adminToken, slug, {
+            phase1Score: scoreVal,
+            competitionStage: stageVal,
+            phase2Group: groupVal
+          });
+      });
+    }
+  }
+
+  function runAdminBulkAction(actionMode, btn, defaultLabel) {
+    btn.disabled = true;
+    btn.textContent = 'Processing...';
+    clearAlert('admin-dash-alert');
+    google.script.run
+      .withSuccessHandler(function (res) {
+        btn.disabled = false;
+        btn.textContent = defaultLabel;
+        if (res && res.ok && res.dashboard) {
+          state.adminDashboard = res.dashboard;
+          render();
+          showToast(res.message || 'Updated!');
+        } else {
+          if (res && res.authError) {
+            state.adminToken = '';
+            openAdminLoginPage();
+            return;
+          }
+          showAlert('admin-dash-alert', 'error', (res && res.error) || 'Action failed.');
+        }
+      })
+      .withFailureHandler(function (err) {
+        btn.disabled = false;
+        btn.textContent = defaultLabel;
+        showAlert('admin-dash-alert', 'error', (err && err.message) || 'Server error.');
+      })
+      .adminShortlistTop25AndAssign(state.adminToken, actionMode);
+  }
+
+  function escapeHtml(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+})();
+</script>

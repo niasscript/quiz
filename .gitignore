@@ -1,0 +1,20 @@
+# Dependencies & build outputs
+node_modules/
+dist/
+.cloudflare/
+.wrangler/
+outsmart-worker/src/generated-ui.ts
+
+# Secrets & environment variables
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+.env
+.env.*
+!.env.example
+
+# Local runtime state & unrelated files
+outsmart-registration/local-db.json
+DataDashboard.html
+*.log
+.DS_Store

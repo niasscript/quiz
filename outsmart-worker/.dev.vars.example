@@ -1,0 +1,4 @@
+# Copy to .dev.vars for local development secrets (never commit real secrets)
+ADMIN_PASSCODE=OUTSMART-ADMIN-2027
+SMS_API_KEY=
+EMAIL_API_KEY=
