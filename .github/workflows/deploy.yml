@@ -1,0 +1,47 @@
+name: Deploy to Cloudflare Workers
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: outsmart-worker
+    env:
+      CF_SEND_TELEMETRY: "false"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: outsmart-worker/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Sync UI templates
+        run: npm run sync-ui
+
+      - name: Run Worker tests
+        run: npx vp test run
+
+      - name: Build Worker bundle
+        run: npx cf build
+
+      - name: Validate deployment (dry-run)
+        run: npx cf deploy --prebuilt --dry-run
+
+      - name: Deploy to Cloudflare Workers
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: npx cf deploy --prebuilt
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

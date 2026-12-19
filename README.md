@@ -21,3 +21,13 @@ npm run sync-ui
 ./node_modules/.bin/vp test run
 ./node_modules/.bin/cf deploy --secrets-file .dev.vars
 ```
+
+## GitHub ↔ Cloudflare Auto-Deploy Setup
+
+This repository includes [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml), which automatically runs `sync-ui`, `vp test run`, `cf build`, and deploys to Cloudflare Workers on every push to `main`:
+
+1. Open GitHub Repository **Settings → Secrets and variables → Actions** and add:
+   - `CLOUDFLARE_API_TOKEN` — Cloudflare API Token with *Edit Cloudflare Workers*, *D1*, and *Workers KV Storage* permissions.
+   - `CLOUDFLARE_ACCOUNT_ID` — Your Cloudflare Account ID (`68a7bd2085e735c3993f7b8ad78b93f0`).
+2. *(Optional alternative: Native Cloudflare Workers Builds)* In the Cloudflare Dashboard → **Workers & Pages → `outsmart-nextias` → Settings → Builds → Connect → GitHub**, authorize `niasscript/quiz` (`main`), set Root Directory to `outsmart-worker`, Build Command to `npm ci && npm run build`, and Deploy Command to `npx cf deploy --prebuilt`.
+
