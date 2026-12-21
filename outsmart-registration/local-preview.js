@@ -29,7 +29,7 @@ const DIR = __dirname;
 const DB_PATH = path.join(DIR, 'local-db.json');
 
 const PROGRAM_NAME = 'OUT Smart — Quiz by NEXT IAS';
-const PROGRAM_TAGLINE = 'Where Raw Talent Meets Its True Potential.';
+const PROGRAM_TAGLINE = 'DIMAG KI BATTI JALAO';
 const PHASE_1_DATETIME_ISO = '2027-01-31T11:30:00+05:30';
 const ADMIN_PASSCODE = process.env.ADMIN_PASSCODE || 'OUTSMART-ADMIN-2027';
 const PHASE_2_GROUPS = ['A', 'B', 'C', 'D', 'E'];

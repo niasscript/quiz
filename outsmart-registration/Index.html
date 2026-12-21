@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#071f3a" />
+  <meta name="theme-color" content="#102F59" />
   <base target="_top" />
   <title>OUT Smart — Quiz by NEXT IAS | Inter-College UG Quiz</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -15,7 +15,7 @@
   <!-- ==================== 1. HEADER ==================== -->
   <header class="site-header">
     <div class="container header-main">
-      <a href="#hero" id="brand-home-link" class="brand-lockup" aria-label="OUT Smart — Quiz by NEXT IAS Home">
+      <div class="brand-lockup" aria-label="OUT Smart — Quiz by NEXT IAS">
         <div class="outsmart-badge">
           <span class="outsmart-title"><span class="logo-out">OUT</span><span class="logo-smart">Smart</span></span>
           <span class="outsmart-powered-line">
@@ -29,7 +29,7 @@
             </span>
           </span>
         </div>
-      </a>
+      </div>
 
       <nav class="nav-links" aria-label="Landing Page Navigation">
         <a href="#properties" class="nav-link">
@@ -43,10 +43,6 @@
         <a href="#prizes" class="nav-link">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
           <span>Prizes</span>
-        </a>
-        <a href="#register" id="nav-register-link" class="nav-link nav-link-cta">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
-          <span>Register</span>
         </a>
       </nav>
 
@@ -131,35 +127,149 @@
     <div class="container hero-grid">
       <div class="hero-main-col">
         <div class="hero-overline hero-animate" style="--hero-delay: 0ms;">
-          <span class="hero-overline-dot" aria-hidden="true"></span>
-          <span>All-India UG Inter-College Quiz &bull; 2027</span>
+          <span class="nextias-inline-logo-box hero-overline-logo-box" id="hero-overline-logo-container">
+            <svg class="nextias-logo-img" viewBox="0 0 110 22" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="NEXT IAS">
+              <text x="0" y="17" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="18" fill="#E5001E" letter-spacing="0.4">NEXT</text>
+              <text x="53" y="17" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="18" fill="#005BA5" letter-spacing="0.4">IAS</text>
+            </svg>
+          </span>
+          <span class="hero-overline-divider" aria-hidden="true"></span>
+          <span class="hero-overline-text">QUIZ Competition</span>
         </div>
 
         <h1 class="hero-logo-title hero-animate" style="--hero-delay: 50ms;">
           <span class="logo-out">OUT</span><span class="logo-smart">Smart</span>
         </h1>
-        <div class="hero-byline hero-animate" style="--hero-delay: 80ms;">
-          <span>Quiz by NEXT IAS</span>
+
+        <div class="hero-tagline-banner hero-animate" style="--hero-delay: 110ms;" aria-label="Competition Tagline: DIMAG KI BATTI JALAO">
+          <span class="hero-brain-badge" aria-hidden="true">
+            <svg class="hero-brain-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 6a3 3 0 1 0-5.8.15 3.8 3.8 0 0 0-2.4 5.45 3.8 3.8 0 0 0 .55 6.15A3.8 3.8 0 1 0 12 18.5Z"/>
+              <path d="M12 6a3 3 0 1 1 5.8.15 3.8 3.8 0 0 1 2.4 5.45 3.8 3.8 0 0 1-.55 6.15A3.8 3.8 0 1 1 12 18.5Z"/>
+              <path d="M14.5 13.5a4 4 0 0 1-2.5-3.5 4 4 0 0 1-2.5 3.5"/>
+              <path class="brain-ray brain-ray-1" d="M12 1.2v2.1"/>
+              <path class="brain-ray brain-ray-2" d="M6.2 2.4l1.2 1.7"/>
+              <path class="brain-ray brain-ray-3" d="M17.8 2.4l-1.2 1.7"/>
+            </svg>
+            <span class="hero-brain-sparks" aria-hidden="true"></span>
+          </span>
+          <span class="hero-tagline-text" id="hero-tagline-text">DIMAG KI BATTI JALAO</span>
         </div>
 
-        <p class="hero-tagline hero-animate" style="--hero-delay: 110ms;" id="hero-tagline-text">&ldquo;Where Raw Talent Meets Its True Potential.&rdquo;</p>
-
         <p class="hero-desc hero-animate" style="--hero-delay: 140ms;">
-          An annual national quiz built for existing <strong>undergraduate (UG) college students across India</strong>. Form a <strong>3-member team from your college</strong>, nominate 1 Team Captain, and compete from the written qualifier through the live national final.
+          National-Level Open Quiz Competition for <strong>Undergraduate College Students</strong>
         </p>
 
         <div class="hero-facts-bar hero-animate" style="--hero-delay: 170ms;">
-          <div class="hero-fact-cell">
-            <span class="hero-fact-label">Prize Pool</span>
-            <span class="hero-fact-value">&#8377;2,00,000</span>
+          <!-- Box 1: Prize Pool (All 5 Tiers) -->
+          <div class="hero-fact-cell hero-fact-prizes">
+            <div class="hero-fact-head">
+              <span class="hero-fact-label">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+                <span>Prize Pool</span>
+              </span>
+              <span class="hero-fact-total">&#8377;2,00,000 Total</span>
+            </div>
+            <div class="hero-prize-tiers">
+              <div class="hero-ptier hero-ptier-top">
+                <span class="hero-ptier-rank">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7z"/><path d="M5 20h14"/></svg>
+                  <span>1st</span>
+                </span>
+                <strong class="hero-ptier-amt">&#8377;1,00,000</strong>
+              </div>
+              <div class="hero-ptier">
+                <span class="hero-ptier-rank">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+                  <span>2nd</span>
+                </span>
+                <strong class="hero-ptier-amt">&#8377;50,000</strong>
+              </div>
+              <div class="hero-ptier">
+                <span class="hero-ptier-rank">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+                  <span>3rd</span>
+                </span>
+                <strong class="hero-ptier-amt">&#8377;25,000</strong>
+              </div>
+              <div class="hero-ptier">
+                <span class="hero-ptier-rank">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                  <span>4th</span>
+                </span>
+                <strong class="hero-ptier-amt">&#8377;15,000</strong>
+              </div>
+              <div class="hero-ptier">
+                <span class="hero-ptier-rank">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                  <span>5th</span>
+                </span>
+                <strong class="hero-ptier-amt">&#8377;10,000</strong>
+              </div>
+            </div>
           </div>
+
+          <!-- Box 2: Team & Eligibility Rules -->
           <div class="hero-fact-cell">
-            <span class="hero-fact-label">Team Format</span>
-            <span class="hero-fact-value">3 UG &bull; Same College</span>
+            <div class="hero-fact-head">
+              <span class="hero-fact-label">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                <span>Team</span>
+              </span>
+            </div>
+            <ul class="hero-fact-list">
+              <li>
+                <span class="hero-fact-key">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                  <span>Members</span>
+                </span>
+                <strong>3 Members</strong>
+              </li>
+              <li>
+                <span class="hero-fact-key">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+                  <span>Eligibility</span>
+                </span>
+                <strong>Undergrad (UG) &bull; Same College</strong>
+              </li>
+            </ul>
+            <div class="hero-fact-micro">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+              <span>One student, one team policy</span>
+            </div>
           </div>
+
+          <!-- Box 3: Phases & Dates -->
           <div class="hero-fact-cell">
-            <span class="hero-fact-label">Phase I</span>
-            <span class="hero-fact-value">31 Jan &bull; 11:30 AM</span>
+            <div class="hero-fact-head">
+              <span class="hero-fact-label">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                <span>Phases</span>
+              </span>
+            </div>
+            <ul class="hero-fact-list">
+              <li>
+                <span class="hero-fact-key">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                  <span>Qualifier (Written &bull; Captain Only)</span>
+                </span>
+                <strong>31 Jan</strong>
+              </li>
+              <li>
+                <span class="hero-fact-key">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                  <span>Knockout (Audio Visual)</span>
+                </span>
+                <strong>6 Feb</strong>
+              </li>
+              <li>
+                <span class="hero-fact-key">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+                  <span>Grand Final</span>
+                </span>
+                <strong>7 Feb</strong>
+              </li>
+            </ul>
           </div>
         </div>
 
@@ -192,7 +302,7 @@
         <div class="hero-card-eyebrow">Team Portal</div>
         <h2 class="hero-card-title" id="hero-card-title">Register or Check Status</h2>
         <p class="hero-card-sub" id="hero-card-sub">
-          Start a 3-member college squad or open your existing team roster.
+          Start a 3-member college squad or open your existing roster. Only the Team Captain takes the Phase I Written Test.
         </p>
 
         <button type="button" id="btn-hero-jump-form" class="btn btn-navy btn-block">
@@ -286,7 +396,7 @@
           </div>
           <h3 class="prop-title">1 Team Captain</h3>
           <p class="prop-text">
-            Verified via email &amp; mobile OTP to lead registration, invites, and Phase I entry.
+            Verified via email &amp; mobile OTP to lead registration &amp; invites. Only the Team Captain participates in the Phase I Written Test.
           </p>
         </article>
 
@@ -318,7 +428,7 @@
           </div>
           <h3 class="prop-title">3-Stage Selection</h3>
           <p class="prop-text">
-            Qualifier (31 Jan) &rarr; 5-Group Semi-Finals (6 Feb) &rarr; Grand Final (7 Feb).
+            Written Qualifier (31 Jan &bull; Captain Only) &rarr; Audio-Visual Knockout (6 Feb) &rarr; Grand Final (7 Feb).
           </p>
         </article>
 
@@ -352,127 +462,315 @@
           </div>
           <h2 class="section-title">3-Phase Roadmap</h2>
           <p class="section-subtitle section-subtitle-below">
-            From the All-India Written Qualifier on 31 January to the 5-group Semi-Finals and Grand Final in February.
+            From the All-India Written Qualifier on 31 January (Captain Only) to the 5-group Semi-Finals and Grand Final in February.
           </p>
         </div>
       </div>
 
-      <div class="stage-metro-grid reveal-on-scroll" role="region" aria-label="3-Phase Competition Roadmap">
-        <!-- Stage 01 -->
-        <article class="stage-station">
-          <div class="stage-node-head">
-            <span class="stage-node-circle" aria-hidden="true">01</span>
+      <!-- Unified Animated 3-Phase Participant Progression Roadmap (100 -> 25 -> 5 -> Grand Final) -->
+      <div class="journey-canvas-card reveal-on-scroll" role="region" aria-label="3-Phase Competition Roadmap: Qualifier Written, Knockout Audio Visual, and Grand Final">
+        <div class="journey-hud">
+          <div class="journey-hud-left">
+            <span class="journey-live-dot" aria-hidden="true"></span>
+            <span class="journey-hud-title">Live Participant Flow</span>
+            <span id="journey-live-phase" class="journey-phase-chip">Phase I &bull; Qualifier &mdash; Written (31 Jan &bull; Captain Only)</span>
           </div>
-          <div class="stage-card-body">
-            <span class="stage-watermark" aria-hidden="true">01</span>
-            <div class="stage-card-top">
-              <span class="stage-icon-box" aria-hidden="true">
-                <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          <div id="journey-live-counter" class="journey-counter-pill" aria-live="off">
+            Total Participants &rarr; 25 Teams
+          </div>
+        </div>
+
+        <!-- Top 3-Step Format Rail (Connected with Line Arrows) -->
+        <div class="roadmap-top-stepper" role="tablist" aria-label="3-Phase Competition Steps">
+          <button type="button" class="roadmap-step-btn is-active" data-journey-phase="1">
+            <span class="rstep-circle rstep-c1" aria-hidden="true">01</span>
+            <span class="rstep-body">
+              <span class="rstep-title">Phase I &bull; Qualifier</span>
+              <span class="rstep-meta">
+                <span class="rstep-fmt-pill rfp-1">Written &bull; Captain Only</span>
+                <span class="rstep-date">31 Jan &bull; 11:30 AM</span>
               </span>
-              <div class="stage-meta-stack">
-                <span class="stage-phase-label">Phase I &bull; Qualifier</span>
-                <span class="stage-date-text">31 Jan &bull; 11:30 AM</span>
-              </div>
-            </div>
+            </span>
+          </button>
 
-            <h3 class="stage-title">Written Qualifier</h3>
-
-            <div class="stage-metric-panel">
-              <div class="stage-metric-head">
-                <span>Advancement Gate</span>
-                <strong>Top 25 Squads</strong>
-              </div>
-              <div class="stage-cutoff-track" aria-hidden="true">
-                <div class="stage-cutoff-fill"></div>
-              </div>
-            </div>
-
-            <p class="stage-summary">
-              Submitted via Team Captain. Tie-breakers resolved by accuracy and submission time.
-            </p>
+          <div class="flow-arrow-connector fac-12" aria-hidden="true">
+            <span class="fac-line"></span>
+            <span class="fac-badge">
+              <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </span>
           </div>
-        </article>
 
-        <!-- Stage 02 -->
-        <article class="stage-station">
-          <div class="stage-node-head">
-            <span class="stage-node-circle" aria-hidden="true">02</span>
-          </div>
-          <div class="stage-card-body">
-            <span class="stage-watermark" aria-hidden="true">02</span>
-            <div class="stage-card-top">
-              <span class="stage-icon-box" aria-hidden="true">
-                <svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          <button type="button" class="roadmap-step-btn" data-journey-phase="2">
+            <span class="rstep-circle rstep-c2" aria-hidden="true">02</span>
+            <span class="rstep-body">
+              <span class="rstep-title">Phase II &bull; Knockout</span>
+              <span class="rstep-meta">
+                <span class="rstep-fmt-pill rfp-2">Audio Visual</span>
+                <span class="rstep-date">6 Feb &bull; 25 Teams (&times;3)</span>
               </span>
-              <div class="stage-meta-stack">
-                <span class="stage-phase-label">Phase II &bull; Knockout</span>
-                <span class="stage-date-text">6 February</span>
-              </div>
-            </div>
+            </span>
+          </button>
 
-            <h3 class="stage-title">Semi-Finals</h3>
-
-            <div class="stage-metric-panel">
-              <div class="stage-groups-mini" aria-label="5 Groups A through E">
-                <span class="stage-g-pill">Grp A</span>
-                <span class="stage-g-pill">Grp B</span>
-                <span class="stage-g-pill">Grp C</span>
-                <span class="stage-g-pill">Grp D</span>
-                <span class="stage-g-pill">Grp E</span>
-              </div>
-              <div class="stage-knockout-steps" aria-label="Elimination progression">
-                <span class="stage-k-box">25</span>
-                <span class="stage-k-arrow">&rarr;</span>
-                <span class="stage-k-box">15</span>
-                <span class="stage-k-arrow">&rarr;</span>
-                <span class="stage-k-box">10</span>
-                <span class="stage-k-arrow">&rarr;</span>
-                <span class="stage-k-box final">5 Finalists</span>
-              </div>
-            </div>
-
-            <p class="stage-summary">
-              5 balanced groups (5 teams each) competing through knockout rounds.
-            </p>
+          <div class="flow-arrow-connector fac-23" aria-hidden="true">
+            <span class="fac-line"></span>
+            <span class="fac-badge">
+              <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </span>
           </div>
-        </article>
 
-        <!-- Stage 03 -->
-        <article class="stage-station stage-station-final">
-          <div class="stage-node-head">
-            <span class="stage-node-circle" aria-hidden="true">03</span>
-          </div>
-          <div class="stage-card-body">
-            <span class="stage-watermark" aria-hidden="true">03</span>
-            <div class="stage-card-top">
-              <span class="stage-icon-box" aria-hidden="true">
-                <svg viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+          <button type="button" class="roadmap-step-btn" data-journey-phase="3">
+            <span class="rstep-circle rstep-c3" aria-hidden="true">03</span>
+            <span class="rstep-body">
+              <span class="rstep-title">Phase III &bull; Grand Final</span>
+              <span class="rstep-meta">
+                <span class="rstep-fmt-pill rfp-3">Live Stage</span>
+                <span class="rstep-date">7 Feb</span>
               </span>
-              <div class="stage-meta-stack">
-                <span class="stage-phase-label">Phase III &bull; Finale</span>
-                <span class="stage-date-text">7 February</span>
-              </div>
+            </span>
+          </button>
+        </div>
+
+        <div class="journey-svg-wrap">
+          <svg id="journey-svg" viewBox="0 0 1120 336" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Visual flow of all participants entering Phase 1 Written Qualifier on 31 January, 25 qualifying for 5 Audio-Visual Knockout groups on 6 February, and 5 finalists advancing to the Grand Final podium on 7 February">
+            <defs>
+              <!-- Consistent Single Person & 3-Member Team Silhouette Icons -->
+              <g id="p-glyph">
+                <circle cx="0" cy="-5.2" r="3.4" />
+                <path d="M-5.8,6.8 C-5.8,2.2 -3.3,-0.4 0,-0.4 C3.3,-0.4 5.8,2.2 5.8,6.8 Z" />
+              </g>
+              <g id="t-glyph">
+                <circle cx="-4.6" cy="-4.2" r="2.1" opacity="0.88" />
+                <path d="M-8.1,4.2 C-8.1,1.1 -6.6,-0.7 -4.6,-0.7 C-2.6,-0.7 -1.1,1.1 -1.1,4.2 Z" opacity="0.88" />
+                <circle cx="4.6" cy="-4.2" r="2.1" opacity="0.88" />
+                <path d="M1.1,4.2 C1.1,1.1 2.6,-0.7 4.6,-0.7 C6.6,-0.7 8.1,1.1 8.1,4.2 Z" opacity="0.88" />
+                <circle cx="0" cy="-5.2" r="2.55" stroke="#FFFFFF" stroke-width="0.7" />
+                <path d="M-4.3,5.2 C-4.3,1.6 -2.5,-0.5 0,-0.5 C2.5,-0.5 4.3,1.6 4.3,5.2 Z" stroke="#FFFFFF" stroke-width="0.7" />
+              </g>
+              <linearGradient id="jSpotlight" x1="50%" y1="0%" x2="50%" y2="100%">
+                <stop offset="0%" stop-color="#D92332" stop-opacity="0.34" />
+                <stop offset="100%" stop-color="#D92332" stop-opacity="0.03" />
+              </linearGradient>
+              <linearGradient id="jZone1Bg" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#FFFFFF" />
+                <stop offset="100%" stop-color="#EAF1F8" />
+              </linearGradient>
+              <linearGradient id="jZone2Bg" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#F8F9FB" />
+                <stop offset="100%" stop-color="#E4EEF8" />
+              </linearGradient>
+              <linearGradient id="jZone3Bg" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#FFFFFF" />
+                <stop offset="100%" stop-color="#FDF2F3" />
+              </linearGradient>
+              <radialGradient id="jTrophyOrb" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#FFFFFF" />
+                <stop offset="55%" stop-color="#FCE8EA" />
+                <stop offset="100%" stop-color="#F8D2D6" />
+              </radialGradient>
+              <filter id="jCard3D" x="-8%" y="-8%" width="116%" height="122%">
+                <feDropShadow dx="0" dy="7" stdDeviation="5" flood-color="#153D75" flood-opacity="0.14" />
+              </filter>
+              <filter id="jPod3D" x="-12%" y="-12%" width="124%" height="132%">
+                <feDropShadow dx="0" dy="3.5" stdDeviation="2.5" flood-color="#153D75" flood-opacity="0.13" />
+              </filter>
+              <filter id="jPill3D" x="-15%" y="-20%" width="130%" height="150%">
+                <feDropShadow dx="0" dy="2.5" stdDeviation="2" flood-color="#102F59" flood-opacity="0.18" />
+              </filter>
+              <filter id="jGlowCyan" x="-40%" y="-40%" width="180%" height="180%">
+                <feGaussianBlur stdDeviation="2.5" result="b" />
+                <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+              </filter>
+              <filter id="jGlowPurple" x="-40%" y="-40%" width="180%" height="180%">
+                <feGaussianBlur stdDeviation="2.8" result="b" />
+                <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+              </filter>
+              <filter id="jGlowGold" x="-50%" y="-50%" width="200%" height="200%">
+                <feGaussianBlur stdDeviation="3.6" result="b" />
+                <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+              </filter>
+            </defs>
+
+            <!-- Connecting Roadmap Line & Directional Flows -->
+            <line x1="336" y1="170" x2="396" y2="170" stroke="#C8D7EA" stroke-width="5" stroke-linecap="round" />
+            <line x1="756" y1="170" x2="816" y2="170" stroke="#C8D7EA" stroke-width="5" stroke-linecap="round" />
+            <line id="j-track-12" x1="336" y1="170" x2="394" y2="170" stroke="#153D75" stroke-width="5" stroke-linecap="round" stroke-dasharray="6 6" />
+            <line id="j-track-23" x1="756" y1="170" x2="814" y2="170" stroke="#1E4E92" stroke-width="5" stroke-linecap="round" stroke-dasharray="6 6" />
+            <polygon points="392,162 405,170 392,178" fill="#153D75" />
+            <polygon points="812,162 825,170 812,178" fill="#D92332" />
+            <!-- Bridge Arrow Labels (3D Pills) -->
+            <g filter="url(#jPill3D)">
+              <rect x="339" y="138" width="62" height="20" rx="10" fill="#102F59" />
+              <rect x="339" y="136" width="62" height="20" rx="10" fill="#153D75" />
+              <text x="370" y="149.5" text-anchor="middle" font-size="8.6" font-weight="800" fill="#FFFFFF">25 Teams</text>
+            </g>
+            <g filter="url(#jPill3D)">
+              <rect x="759" y="138" width="62" height="20" rx="10" fill="#B91F2C" />
+              <rect x="759" y="136" width="62" height="20" rx="10" fill="#D92332" />
+              <text x="790" y="149.5" text-anchor="middle" font-size="8.6" font-weight="800" fill="#FFFFFF">5 Teams</text>
+            </g>
+
+            <!-- PHASE I ZONE: QUALIFIER • FORMAT: WRITTEN (3D Card) -->
+            <g id="j-zone-1">
+              <rect x="18" y="18" width="318" height="308" rx="14" fill="#B9CBE0" />
+              <rect x="18" y="14" width="318" height="308" rx="14" fill="url(#jZone1Bg)" stroke="#B9CBE0" stroke-width="1.6" filter="url(#jCard3D)" />
+              <rect x="18" y="14" width="318" height="4" rx="2" fill="#153D75" />
+              <circle class="j-pulse-ring j-pulse-c1" cx="44" cy="42" r="14" fill="none" stroke="#153D75" stroke-width="2" />
+              <circle cx="44" cy="42" r="14" fill="#153D75" filter="url(#jPill3D)" />
+              <text x="44" y="46.5" text-anchor="middle" font-size="11" font-weight="800" fill="#FFFFFF">01</text>
+              <text x="66" y="38" font-size="12.5" font-weight="800" fill="#102F59">Phase I &bull; Qualifier</text>
+              <text x="66" y="53" font-size="9.6" font-weight="700" fill="#153D75">31 Jan &bull; 11:30 AM &bull; Captain Only</text>
+              <rect x="224" y="29" width="98" height="22" rx="11" fill="#153D75" filter="url(#jPill3D)" />
+              <text x="273" y="43.5" text-anchor="middle" font-size="9.5" font-weight="800" fill="#FFFFFF">WRITTEN</text>
+
+              <!-- Entry Gate Arrows -->
+              <path d="M8 150 L22 170 L8 190" fill="none" stroke="#153D75" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.85" />
+              <g id="j-p1-swarm"></g>
+              <rect id="j-p1-scanner" x="34" y="74" width="3.5" height="196" rx="1.5" fill="#D92332" opacity="0" filter="url(#jGlowCyan)" />
+
+              <rect x="32" y="286" width="290" height="24" rx="12" fill="#FFFFFF" stroke="#B9CBE0" filter="url(#jPod3D)" />
+              <text id="j-p1-badge" x="177" y="301.5" text-anchor="middle" font-size="11" font-weight="800" fill="#153D75">Total Participants &rarr; 25 Qualified</text>
+            </g>
+
+            <!-- PHASE II ZONE: KNOCKOUT • FORMAT: AUDIO VISUAL (3D Card + 3D Group Pods) -->
+            <g id="j-zone-2">
+              <rect x="404" y="18" width="352" height="308" rx="14" fill="#9FB9D9" />
+              <rect x="404" y="14" width="352" height="308" rx="14" fill="url(#jZone2Bg)" stroke="#B9CBE0" stroke-width="1.6" filter="url(#jCard3D)" />
+              <rect x="404" y="14" width="352" height="4" rx="2" fill="#1E4E92" />
+              <circle class="j-pulse-ring j-pulse-c2" cx="430" cy="42" r="14" fill="none" stroke="#1E4E92" stroke-width="2" />
+              <circle cx="430" cy="42" r="14" fill="#1E4E92" filter="url(#jPill3D)" />
+              <text x="430" y="46.5" text-anchor="middle" font-size="11" font-weight="800" fill="#FFFFFF">02</text>
+              <text x="452" y="38" font-size="12.5" font-weight="800" fill="#102F59">Phase II &bull; Knockout</text>
+              <text x="452" y="53" font-size="9.8" font-weight="700" fill="#1E4E92">6 Feb &bull; 25 Teams (3 Members Each)</text>
+              <rect x="626" y="29" width="116" height="22" rx="11" fill="#1E4E92" filter="url(#jPill3D)" />
+              <text x="684" y="43.5" text-anchor="middle" font-size="9.5" font-weight="800" fill="#FFFFFF">AUDIO VISUAL</text>
+
+              <!-- 5 3D Group Pods (Top 3: A, B, C | Bottom 2: D, E) -->
+              <g id="j-group-pods">
+                <rect x="418" y="79" width="102" height="86" rx="10" fill="#C8D7EA" />
+                <rect id="j-pod-0" x="418" y="76" width="102" height="86" rx="10" fill="#FFFFFF" stroke="#B9CBE0" stroke-width="1.4" filter="url(#jPod3D)" />
+                <text x="469" y="93" text-anchor="middle" font-size="10.5" font-weight="800" fill="#153D75">GROUP A</text>
+
+                <rect x="529" y="79" width="102" height="86" rx="10" fill="#C8D7EA" />
+                <rect id="j-pod-1" x="529" y="76" width="102" height="86" rx="10" fill="#FFFFFF" stroke="#B9CBE0" stroke-width="1.4" filter="url(#jPod3D)" />
+                <text x="580" y="93" text-anchor="middle" font-size="10.5" font-weight="800" fill="#153D75">GROUP B</text>
+
+                <rect x="640" y="79" width="102" height="86" rx="10" fill="#C8D7EA" />
+                <rect id="j-pod-2" x="640" y="76" width="102" height="86" rx="10" fill="#FFFFFF" stroke="#B9CBE0" stroke-width="1.4" filter="url(#jPod3D)" />
+                <text x="691" y="93" text-anchor="middle" font-size="10.5" font-weight="800" fill="#153D75">GROUP C</text>
+
+                <rect x="473" y="177" width="102" height="86" rx="10" fill="#C8D7EA" />
+                <rect id="j-pod-3" x="473" y="174" width="102" height="86" rx="10" fill="#FFFFFF" stroke="#B9CBE0" stroke-width="1.4" filter="url(#jPod3D)" />
+                <text x="524" y="191" text-anchor="middle" font-size="10.5" font-weight="800" fill="#153D75">GROUP D</text>
+
+                <rect x="585" y="177" width="102" height="86" rx="10" fill="#C8D7EA" />
+                <rect id="j-pod-4" x="585" y="174" width="102" height="86" rx="10" fill="#FFFFFF" stroke="#B9CBE0" stroke-width="1.4" filter="url(#jPod3D)" />
+                <text x="636" y="191" text-anchor="middle" font-size="10.5" font-weight="800" fill="#153D75">GROUP E</text>
+              </g>
+              <g id="j-pod-slots"></g>
+
+              <rect x="424" y="286" width="312" height="24" rx="12" fill="#FFFFFF" stroke="#B9CBE0" filter="url(#jPod3D)" />
+              <text id="j-p2-badge" x="580" y="301.5" text-anchor="middle" font-size="10.4" font-weight="800" fill="#153D75">25 Teams (&times;3 = 75 Members) &rarr; 5 Finalist Teams</text>
+            </g>
+
+            <!-- PHASE III ZONE: GRAND FINAL (Brand Crimson 3D Stage & Podium) -->
+            <g id="j-zone-3">
+              <rect x="824" y="18" width="278" height="308" rx="14" fill="#E8B0B6" />
+              <rect x="824" y="14" width="278" height="308" rx="14" fill="url(#jZone3Bg)" stroke="#F2C4C8" stroke-width="1.6" filter="url(#jCard3D)" />
+              <rect x="824" y="14" width="278" height="4" rx="2" fill="#D92332" />
+              <circle class="j-pulse-ring j-pulse-c3" cx="850" cy="42" r="14" fill="none" stroke="#D92332" stroke-width="2" />
+              <circle cx="850" cy="42" r="14" fill="#D92332" filter="url(#jPill3D)" />
+              <text x="850" y="46.5" text-anchor="middle" font-size="11" font-weight="800" fill="#FFFFFF">03</text>
+              <text x="872" y="38" font-size="12.5" font-weight="800" fill="#102F59">Phase III &bull; Final</text>
+              <text x="872" y="53" font-size="10.5" font-weight="700" fill="#D92332">7 Feb &bull; &#8377;2,00,000 Pool</text>
+              <rect x="1004" y="29" width="84" height="22" rx="11" fill="#D92332" filter="url(#jPill3D)" />
+              <text x="1046" y="43.5" text-anchor="middle" font-size="9.5" font-weight="800" fill="#FFFFFF">LIVE STAGE</text>
+
+              <!-- Spotlight Cone & 3D Trophy -->
+              <polygon id="j-final-spotlight" points="963,68 852,232 1074,232" fill="url(#jSpotlight)" opacity="0.45" />
+              <g id="j-grand-trophy" transform="translate(963, 108)" filter="url(#jGlowGold)">
+                <circle cx="0" cy="2" r="24" fill="#D92332" opacity="0.18" />
+                <circle cx="0" cy="0" r="24" fill="url(#jTrophyOrb)" stroke="#D92332" stroke-width="1.8" />
+                <path d="M-8,-10 H8 V-2 C8,3 4.5,7 0,7 C-4.5,7 -8,3 -8,-2 Z" fill="#D92332" stroke="#8E141F" stroke-width="1.4" />
+                <path d="M-8,-8 H-12 C-12,-3 -10,0 -8,0 M8,-8 H12 C-12,-3 10,0 8,0" fill="none" stroke="#8E141F" stroke-width="1.5" stroke-linecap="round" />
+                <line x1="0" y1="7" x2="0" y2="12" stroke="#8E141F" stroke-width="2.2" />
+                <rect x="-7" y="12" width="14" height="3.5" rx="1.5" fill="#8E141F" />
+              </g>
+              <g id="j-podium-slots"></g>
+              <!-- 3D Stepped National Podium -->
+              <g filter="url(#jPod3D)">
+                <!-- 1st Center 3D Riser (Top Bevel + Front Face) -->
+                <polygon points="935,214 991,214 985,208 941,208" fill="#FCE8EA" stroke="#D92332" stroke-width="1.1" />
+                <rect x="935" y="214" width="56" height="16" rx="3" fill="#D92332" stroke="#B91F2C" stroke-width="1.2" />
+                <!-- Main 3D Stage Platform -->
+                <polygon points="846,232 1080,232 1072,226 854,226" fill="#EAF1F8" stroke="#B9CBE0" stroke-width="1" />
+                <rect x="846" y="232" width="234" height="25" rx="6" fill="#153D75" stroke="#102F59" stroke-width="1.4" />
+                <rect x="846" y="253" width="234" height="4" rx="2" fill="#091D3A" opacity="0.55" />
+                <text x="963" y="247.5" text-anchor="middle" font-size="9" font-weight="800" fill="#FFFFFF">NATIONAL PODIUM &bull; 5 TEAMS (&times;3 MEMBERS)</text>
+              </g>
+
+              <rect x="844" y="286" width="238" height="24" rx="12" fill="#FFFFFF" stroke="#F2C4C8" filter="url(#jPod3D)" />
+              <text id="j-p3-badge" x="963" y="301.5" text-anchor="middle" font-size="10.8" font-weight="800" fill="#B91F2C">5 Finalist Teams &rarr; Grand Final</text>
+            </g>
+
+            <!-- Dynamic Traveling Particles & Moving Participants Layer (Populated via JS) -->
+            <g id="j-particles"></g>
+            <g id="j-travelers-25"></g>
+            <g id="j-travelers-5"></g>
+          </svg>
+        </div>
+
+        <!-- Integrated Interactive Phase Summary Bar (Connected with Line Arrows) -->
+        <div class="journey-pillars-grid" role="tablist" aria-label="Select phase in roadmap animation">
+          <button type="button" class="journey-pillar is-active" data-journey-phase="1">
+            <div class="j-pillar-top">
+              <span class="j-pillar-badge j-pb-cyan">Phase I &bull; Qualifier</span>
+              <span class="j-pillar-date">31 Jan &bull; 11:30 AM</span>
             </div>
-
-            <h3 class="stage-title">Grand Final</h3>
-
-            <div class="stage-metric-panel stage-metric-final">
-              <div class="stage-metric-head">
-                <span>Top 5 Live Finale</span>
-                <strong>&#8377;2,00,000 Pool</strong>
-              </div>
-              <div class="stage-final-pills">
-                <span class="stage-f-pill gold">1st &#8377;1L</span>
-                <span class="stage-f-pill">2nd &#8377;50k</span>
-                <span class="stage-f-pill">3rd &#8377;25k</span>
-              </div>
+            <div class="j-pillar-format">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              <span>Format: <strong>Written (Captain Only)</strong></span>
             </div>
+            <div class="j-pillar-desc">Only the Team Captain takes the Written Test. Total Participants &rarr; Top 25 squads qualify; tie-breakers by accuracy &amp; time.</div>
+          </button>
 
-            <p class="stage-summary">
-              Top 5 finalists battle live for national honours, trophies &amp; cash awards.
-            </p>
+          <div class="flow-arrow-connector fac-12" aria-hidden="true">
+            <span class="fac-line"></span>
+            <span class="fac-badge">
+              <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </span>
           </div>
-        </article>
+
+          <button type="button" class="journey-pillar" data-journey-phase="2">
+            <div class="j-pillar-top">
+              <span class="j-pillar-badge j-pb-purple">Phase II &bull; Knockout</span>
+              <span class="j-pillar-date">6 February</span>
+            </div>
+            <div class="j-pillar-format">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+              <span>Format: <strong>Audio Visual</strong></span>
+            </div>
+            <div class="j-pillar-desc">25 Qualified Teams (3 members each = 75 participants) compete across 5 Groups (A&ndash;E, 5 teams each) &rarr; 5 Finalist Teams advance.</div>
+          </button>
+
+          <div class="flow-arrow-connector fac-23" aria-hidden="true">
+            <span class="fac-line"></span>
+            <span class="fac-badge">
+              <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </span>
+          </div>
+
+          <button type="button" class="journey-pillar" data-journey-phase="3">
+            <div class="j-pillar-top">
+              <span class="j-pillar-badge j-pb-coral">Phase III &bull; Grand Final</span>
+              <span class="j-pillar-date">7 February</span>
+            </div>
+            <div class="j-pillar-format">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+              <span>Format: <strong>Live National Finale</strong></span>
+            </div>
+            <div class="j-pillar-desc">5 Finalist Teams (3 members each) compete on stage for &#8377;2,00,000 pool (1st &#8377;1L &bull; 2nd &#8377;50k &bull; 3rd &#8377;25k &bull; 4th &#8377;15k &bull; 5th &#8377;10k).</div>
+          </button>
+        </div>
       </div>
     </div>
   </section>
@@ -495,50 +793,99 @@
 
       <article class="prize-spotlight-card reveal-on-scroll" style="--stagger:0;">
         <div class="prize-spotlight-left">
-          <span class="prize-tier-tag">1st Prize &bull; National Champion</span>
+          <div class="prize-hero-head">
+            <span class="prize-trophy-3d" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+            </span>
+            <span class="prize-tier-tag">1st Prize &bull; National Champion</span>
+          </div>
           <h3 class="prize-title">OUT Smart Champion Squad</h3>
           <div class="prize-spotlight-amount">&#8377;1,00,000 <small>Cash</small></div>
         </div>
         <div class="prize-spotlight-right">
-          <div class="prize-chips-wrap">
-            <span class="prize-perk-chip">Championship Trophy</span>
-            <span class="prize-perk-chip">Gold Medallions</span>
-            <span class="prize-perk-chip">Highest-Tier NEXT IAS Scholarship</span>
-            <span class="prize-perk-chip">Winner Citations</span>
+          <div class="prize-right-inner">
+            <div class="prize-right-label">Champion Honours &amp; Rewards</div>
+            <div class="prize-chips-wrap">
+              <span class="prize-perk-chip">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+                <span>Championship Trophy</span>
+              </span>
+              <span class="prize-perk-chip">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+                <span>Gold Medallions</span>
+              </span>
+              <span class="prize-perk-chip">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+                <span>Highest-Tier NEXT IAS Scholarship</span>
+              </span>
+              <span class="prize-perk-chip">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m9 15 2 2 4-4"/></svg>
+                <span>Winner Citations</span>
+              </span>
+            </div>
           </div>
         </div>
       </article>
 
       <div class="prizes-grid-four">
         <article class="prize-card reveal-on-scroll" style="--stagger:1;">
-          <span class="prize-rank-num">2nd Prize &bull; Silver</span>
-          <div class="prize-amount">&#8377;50,000</div>
+          <div class="prize-card-top">
+            <span class="prize-medal-3d" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+            </span>
+            <span class="prize-rank-pill">Silver &bull; #02</span>
+          </div>
+          <span class="prize-rank-num">2nd Prize</span>
+          <div class="prize-amount">&#8377;50,000 <small>Cash</small></div>
           <p class="prize-card-note">Runner-Up Trophy, Silver Medallions &amp; Merit Scholarship</p>
         </article>
 
         <article class="prize-card reveal-on-scroll" style="--stagger:2;">
-          <span class="prize-rank-num">3rd Prize &bull; Bronze</span>
-          <div class="prize-amount">&#8377;25,000</div>
+          <div class="prize-card-top">
+            <span class="prize-medal-3d" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+            </span>
+            <span class="prize-rank-pill">Bronze &bull; #03</span>
+          </div>
+          <span class="prize-rank-num">3rd Prize</span>
+          <div class="prize-amount">&#8377;25,000 <small>Cash</small></div>
           <p class="prize-card-note">Trophy, Bronze Medallions &amp; Academic Merit Support</p>
         </article>
 
         <article class="prize-card prize-compact reveal-on-scroll" style="--stagger:3;">
-          <span class="prize-rank-num">4th Finalist</span>
-          <div class="prize-amount">&#8377;15,000</div>
+          <div class="prize-card-top">
+            <span class="prize-medal-3d" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </span>
+            <span class="prize-rank-pill">Finalist &bull; #04</span>
+          </div>
+          <span class="prize-rank-num">4th Position</span>
+          <div class="prize-amount">&#8377;15,000 <small>Cash</small></div>
           <p class="prize-card-note">Finalist Memento &amp; Merit Certificates</p>
         </article>
 
         <article class="prize-card prize-compact reveal-on-scroll" style="--stagger:4;">
-          <span class="prize-rank-num">5th Finalist</span>
-          <div class="prize-amount">&#8377;10,000</div>
+          <div class="prize-card-top">
+            <span class="prize-medal-3d" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </span>
+            <span class="prize-rank-pill">Finalist &bull; #05</span>
+          </div>
+          <span class="prize-rank-num">5th Position</span>
+          <div class="prize-amount">&#8377;10,000 <small>Cash</small></div>
           <p class="prize-card-note">Finalist Memento &amp; Merit Certificates</p>
         </article>
       </div>
 
       <div class="prize-bonus-bar reveal-on-scroll" style="--stagger:1;">
-        <div class="prize-bonus-left">
-          <strong class="prize-bonus-title">Official Participation Certificates</strong>
-          <span class="prize-bonus-sub">Issued to every verified 3-member UG squad via the Student Dashboard.</span>
+        <div class="prize-bonus-left-wrap">
+          <span class="prize-cert-3d" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 8h10"/><path d="M7 12h6"/><circle cx="17" cy="15" r="3"/><path d="m15.5 17.5-.5 4 2-1.2 2 1.2-.5-4"/></svg>
+          </span>
+          <div class="prize-bonus-left">
+            <strong class="prize-bonus-title">Official Participation Certificates</strong>
+            <span class="prize-bonus-sub">Issued to every verified 3-member UG squad via the Student Dashboard.</span>
+          </div>
         </div>
         <button type="button" id="btn-prizes-register" class="btn btn-primary">
           <span>Register Your Team</span>
@@ -574,7 +921,7 @@
             <span style="opacity:0.45;font-weight:400;">|</span>
             <span style="font-size:12px;font-weight:700;color:#e8f1fb;letter-spacing:0.04em;text-transform:uppercase;">Quiz by NEXT IAS</span>
           </div>
-          <div class="footer-brand-sub">&ldquo;Where Raw Talent Meets Its True Potential.&rdquo; &bull; All-India UG Inter-College Quiz</div>
+          <div class="footer-brand-sub">DIMAG KI BATTI JALAO &bull; All-India UG Inter-College Quiz</div>
         </div>
 
         <div class="footer-links-row">

@@ -61,10 +61,11 @@
     initLogoIfConfigured();
     if (BOOT.tagline) {
       var tagEl = document.getElementById('hero-tagline-text');
-      if (tagEl) tagEl.textContent = '\u201C' + BOOT.tagline + '\u201D';
+      if (tagEl) tagEl.textContent = BOOT.tagline;
     }
     bindGlobalEvents();
     initLandingUIEnhancements();
+    initRoadmapJourneyAnimation();
     initHeroCountdown();
     restoreSessionIfPresent();
     restoreAdminSessionIfPresent();
@@ -133,7 +134,7 @@
     for (var j = 0; j < deskLinks.length; j++) {
       var lnk = deskLinks[j];
       var href = lnk.getAttribute('href') || '';
-      var key = lnk.id === 'nav-register-link' ? 'register' : href.replace('#', '');
+      var key = href.replace('#', '');
       lnk.classList.toggle('active', key === sectionKey);
     }
   }
@@ -428,31 +429,26 @@
 
   function initLogoIfConfigured() {
     if (!BOOT.logoUrl) return;
-    var container = document.getElementById('header-logo-container');
-    if (!container) return;
-    var fallbackHtml = container.innerHTML;
-    var img = document.createElement('img');
-    img.src = BOOT.logoUrl;
-    img.alt = 'NEXT IAS Logo';
-    img.className = 'nextias-logo-img';
-    img.referrerPolicy = 'no-referrer';
-    img.onerror = function () {
-      container.innerHTML = fallbackHtml;
-    };
-    container.innerHTML = '';
-    container.appendChild(img);
+    var ids = ['header-logo-container', 'hero-overline-logo-container'];
+    for (var i = 0; i < ids.length; i++) {
+      (function (container) {
+        if (!container) return;
+        var fallbackHtml = container.innerHTML;
+        var img = document.createElement('img');
+        img.src = BOOT.logoUrl;
+        img.alt = 'NEXT IAS Logo';
+        img.className = 'nextias-logo-img';
+        img.referrerPolicy = 'no-referrer';
+        img.onerror = function () {
+          container.innerHTML = fallbackHtml;
+        };
+        container.innerHTML = '';
+        container.appendChild(img);
+      })(document.getElementById(ids[i]));
+    }
   }
 
   function bindGlobalEvents() {
-    var brandHomeLink = document.getElementById('brand-home-link');
-    if (brandHomeLink) {
-      brandHomeLink.addEventListener('click', function (e) {
-        e.preventDefault();
-        updateUrlParam({});
-        showLandingPage('hero');
-      });
-    }
-
     var backHomeBtn = document.getElementById('btn-portal-back');
     if (backHomeBtn) {
       backHomeBtn.addEventListener('click', function () {
@@ -464,7 +460,6 @@
     var sectionLinks = document.querySelectorAll('.nav-link[href^="#"]');
     for (var i = 0; i < sectionLinks.length; i++) {
       (function (lnk) {
-        if (lnk.id === 'nav-register-link') return;
         lnk.addEventListener('click', function (e) {
           var targetId = lnk.getAttribute('href').slice(1);
           var portal = document.getElementById('portal-page');
@@ -475,14 +470,6 @@
           }
         });
       })(sectionLinks[i]);
-    }
-
-    var navRegLink = document.getElementById('nav-register-link');
-    if (navRegLink) {
-      navRegLink.addEventListener('click', function (e) {
-        e.preventDefault();
-        switchToCreateMode();
-      });
     }
 
     var heroRegisterBtn = document.getElementById('btn-hero-register');
@@ -776,7 +763,7 @@
       '<div class="card-header">',
         '<div>',
           '<h2 class="card-title">Step 1: Register as Team Captain</h2>',
-          '<p class="card-subtitle">Verify your mobile via OTP and enter your UG college &amp; course details first. Next, you\'ll create your team and invite 2 teammates from the same college.</p>',
+          '<p class="card-subtitle">Verify your mobile via OTP and enter your UG college &amp; course details first. Next, you\'ll create your team and invite 2 teammates from the same college. Note: Only the Team Captain participates in the Phase I Written Test.</p>',
         '</div>',
         '<span class="status-pill incomplete">Step 1 of 3 &bull; Captain</span>',
       '</div>',
@@ -2363,7 +2350,7 @@
         '<text x="600" y="112" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="44" fill="#FFFFFF">OUT<tspan fill="#F59E0B" font-style="italic">Smart</tspan></text>',
         '<text x="600" y="148" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="18" fill="#E8F1FB" letter-spacing="3">QUIZ BY NEXT IAS</text>',
         '<text x="600" y="255" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="38" fill="#10243E">CERTIFICATE OF PARTICIPATION</text>',
-        '<text x="600" y="295" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#5B6B82">&ldquo;Where Raw Talent Meets Its True Potential.&rdquo;</text>',
+        '<text x="600" y="295" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="16" fill="#005BA5" letter-spacing="2">DIMAG KI BATTI JALAO</text>',
         '<text x="600" y="365" text-anchor="middle" font-family="Arial, sans-serif" font-size="20" fill="#33465F">This is to certify that</text>',
         '<text x="600" y="425" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="42" fill="#0B3C6D">' + escapeHtml(s.fullName) + '</text>',
         '<line x1="300" y1="444" x2="900" y2="444" stroke="#C9D6E6" stroke-width="2"/>',
@@ -2402,7 +2389,7 @@
         '<div>',
           '<div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:#fcd34d;">Phase I &mdash; Written Qualifier</div>',
           '<div style="font-size:16px;font-weight:800;margin-top:2px;">31st January | 11:30 AM &ndash; 1:30 PM IST</div>',
-          '<div style="font-size:12.5px;color:#e8f1fb;margin-top:2px;">Taken via Team Captain &bull; Top 25 teams qualify for Phase II</div>',
+          '<div style="font-size:12.5px;color:#e8f1fb;margin-top:2px;">Only Team Captain participates in the Written Test &bull; Top 25 squads qualify for Phase II</div>',
         '</div>',
         '<div id="dash-countdown" class="countdown-digits" aria-label="Countdown to Phase I">',
           '<div class="cd-unit"><strong id="cd-days">--</strong><span>Days</span></div>',
@@ -2487,7 +2474,7 @@
       captainBlockHtml = [
         '<div class="dash-subcard">',
           '<h3 class="dash-subcard-title">Captain Controls (Edit Team &amp; Change Captain)</h3>',
-          '<p class="dash-subcard-desc">As Team Captain, you can rename your squad or transfer Captain role to a teammate.</p>',
+          '<p class="dash-subcard-desc">As Team Captain, only you participate in the Phase I Written Test on your team\'s behalf. You can also rename your squad or transfer captaincy.</p>',
           '<div class="dash-two-col">',
             '<div>',
               '<label for="dash-edit-team-name">Edit Team Name</label>',
@@ -3346,6 +3333,428 @@
         showAlert('admin-dash-alert', 'error', (err && err.message) || 'Server error.');
       })
       .adminShortlistTop25AndAssign(state.adminToken, actionMode);
+  }
+
+  function initRoadmapJourneyAnimation() {
+    var svg = document.getElementById('journey-svg');
+    var swarmLayer = document.getElementById('j-p1-swarm');
+    var trav25Layer = document.getElementById('j-travelers-25');
+    var trav5Layer = document.getElementById('j-travelers-5');
+    var partLayer = document.getElementById('j-particles');
+    if (!svg || !swarmLayer || !trav25Layer || !trav5Layer || !partLayer) return;
+
+    var NS = 'http://www.w3.org/2000/svg';
+    var scanner = document.getElementById('j-p1-scanner');
+    var track12 = document.getElementById('j-track-12');
+    var track23 = document.getElementById('j-track-23');
+    var spotlight = document.getElementById('j-final-spotlight');
+    var trophy = document.getElementById('j-grand-trophy');
+    var livePhaseEl = document.getElementById('journey-live-phase');
+    var liveCounterEl = document.getElementById('journey-live-counter');
+    var p1Badge = document.getElementById('j-p1-badge');
+    var p2Badge = document.getElementById('j-p2-badge');
+    var p3Badge = document.getElementById('j-p3-badge');
+    var svgWrap = svg.parentElement;
+    var stagePillars = document.querySelectorAll('.journey-pillar');
+    var topStepBtns = document.querySelectorAll('.roadmap-step-btn');
+    var podSlotsLayer = document.getElementById('j-pod-slots');
+    var podiumSlotsLayer = document.getElementById('j-podium-slots');
+    var pods = [0, 1, 2, 3, 4].map(function (idx) { return document.getElementById('j-pod-' + idx); });
+
+    function el(tag, attrs, parent) {
+      var node = document.createElementNS(NS, tag);
+      for (var k in attrs) {
+        if (Object.prototype.hasOwnProperty.call(attrs, k)) node.setAttribute(k, String(attrs[k]));
+      }
+      if (parent) parent.appendChild(node);
+      return node;
+    }
+
+    function clamp01(v) { return v < 0 ? 0 : (v > 1 ? 1 : v); }
+    function easeInOut(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+    function lerp(a, b, t) { return a + (b - a) * t; }
+    function mixColor(c1, c2, t) {
+      var r = Math.round(lerp(c1[0], c2[0], t));
+      var g = Math.round(lerp(c1[1], c2[1], t));
+      var b = Math.round(lerp(c1[2], c2[2], t));
+      return 'rgb(' + r + ',' + g + ',' + b + ')';
+    }
+
+    var COL_CYAN = [21, 61, 117];
+    var COL_MUTED = [148, 163, 184];
+    var COL_PURPLE = [30, 78, 146];
+    var COL_CORAL = [217, 35, 50];
+    var COL_GOLD = [185, 31, 44];
+
+    // 25 balanced selected indices across the 10x10 (100-participant) matrix
+    var SELECTED_25 = [3, 7, 11, 15, 19, 22, 26, 30, 34, 38, 41, 45, 49, 53, 57, 60, 64, 68, 72, 76, 81, 84, 88, 92, 96];
+    var SELECTED_SET = {};
+    for (var s = 0; s < SELECTED_25.length; s++) SELECTED_SET[SELECTED_25[s]] = true;
+
+    // 1) Build 100 Phase 1 human icons
+    var p1Icons = [];
+    for (var i = 0; i < 100; i++) {
+      var col = i % 10;
+      var row = Math.floor(i / 10);
+      var tx = 50 + col * 28;
+      var ty = 86 + row * 18.5;
+      var g = el('g', { transform: 'translate(' + tx + ',' + ty + ') scale(0.78)', fill: '#153D75', opacity: '0' }, swarmLayer);
+      el('use', { href: '#p-glyph' }, g);
+      p1Icons.push({ node: g, tx: tx, ty: ty, col: col, row: row, selected: !!SELECTED_SET[i] });
+    }
+
+    // 2) Build 25 Phase 2 Teams (5 Groups A-E x 5 Teams, each team = 3 members)
+    var podBoxes = [
+      { cx: 469, topY: 76 },
+      { cx: 580, topY: 76 },
+      { cx: 691, topY: 76 },
+      { cx: 524, topY: 174 },
+      { cx: 636, topY: 174 }
+    ];
+    var teamSlotOffsets = [
+      { dx: -30, dy: 38 },
+      { dx: 0, dy: 38 },
+      { dx: 30, dy: 38 },
+      { dx: -16, dy: 64 },
+      { dx: 16, dy: 64 }
+    ];
+    var icons25 = [];
+    for (var k = 0; k < 25; k++) {
+      var p1Ref = p1Icons[SELECTED_25[k]];
+      var podIdx = Math.floor(k / 5);
+      var slotIdx = k % 5;
+      var gx = podBoxes[podIdx].cx + teamSlotOffsets[slotIdx].dx;
+      var gy = podBoxes[podIdx].topY + teamSlotOffsets[slotIdx].dy;
+      var node25 = el('g', { transform: 'translate(' + p1Ref.tx + ',' + p1Ref.ty + ') scale(0.95)', fill: '#153D75', opacity: '0' }, trav25Layer);
+      el('use', { href: '#t-glyph' }, node25);
+      if (podSlotsLayer) {
+        var slot25 = el('g', { transform: 'translate(' + gx + ',' + gy + ') scale(0.92)', fill: '#EAF1F8', stroke: '#B9CBE0', 'stroke-width': '0.8' }, podSlotsLayer);
+        el('use', { href: '#t-glyph' }, slot25);
+      }
+      icons25.push({
+        node: node25,
+        sx: p1Ref.tx,
+        sy: p1Ref.ty,
+        gx: gx,
+        gy: gy,
+        podIdx: podIdx,
+        isFinalist: slotIdx === 1
+      });
+    }
+
+    // 3) Build 5 Phase 3 Grand Finalist Teams (moving from Groups A-E onto National Podium)
+    var podiumTargets = [
+      { x: 963, y: 184, scale: 1.32 },
+      { x: 916, y: 198, scale: 1.14 },
+      { x: 1010, y: 198, scale: 1.14 },
+      { x: 872, y: 204, scale: 1.04 },
+      { x: 1054, y: 204, scale: 1.04 }
+    ];
+    var finalistOrder = [0, 1, 3, 2, 4]; // Group C center lands top-center 1st, others flank cleanly
+    var icons5 = [];
+    var finalist25List = icons25.filter(function (item) { return item.isFinalist; });
+    for (var f = 0; f < 5; f++) {
+      var src25 = finalist25List[f];
+      var dest = podiumTargets[finalistOrder[f]];
+      if (podiumSlotsLayer) {
+        el('circle', { cx: dest.x, cy: dest.y + 3, r: '12.5', fill: '#FCE8EA', stroke: '#F2B8BE', 'stroke-width': '1.2', 'stroke-dasharray': '3 2' }, podiumSlotsLayer);
+        var pGhost = el('g', { transform: 'translate(' + dest.x + ',' + dest.y + ') scale(' + (dest.scale * 0.9) + ')', fill: '#F4C6CB' }, podiumSlotsLayer);
+        el('use', { href: '#t-glyph' }, pGhost);
+      }
+      var halo = el('circle', { cx: src25.gx, cy: src25.gy, r: '14', fill: 'rgba(217,35,50,0.24)', opacity: '0' }, trav5Layer);
+      var node5 = el('g', { transform: 'translate(' + src25.gx + ',' + src25.gy + ') scale(1)', fill: '#1E4E92', opacity: '0' }, trav5Layer);
+      el('use', { href: '#t-glyph' }, node5);
+      icons5.push({
+        node: node5,
+        halo: halo,
+        sx: src25.gx,
+        sy: src25.gy,
+        px: dest.x,
+        py: dest.y,
+        pscale: dest.scale
+      });
+    }
+
+    // 4) Ambient particles along connectors & podium
+    var connectorDots = [];
+    for (var p = 0; p < 10; p++) {
+      var cDot = el('circle', { r: '2.4', cx: '340', cy: '168', fill: p < 5 ? '#153D75' : '#D92332', opacity: '0' }, partLayer);
+      connectorDots.push({ node: cDot, bridge: p < 5 ? 1 : 2, offset: (p % 5) * 0.2 });
+    }
+    var stageSparks = [];
+    for (var sp = 0; sp < 8; sp++) {
+      var sDot = el('circle', { r: '2.2', cx: 885 + sp * 22, cy: 190, fill: sp % 2 === 0 ? '#D92332' : '#153D75', opacity: '0' }, partLayer);
+      stageSparks.push({ node: sDot, baseX: 880 + sp * 24, phase: sp * 0.45 });
+    }
+
+    var CYCLE_MS = 12600;
+    var animOffsetMs = 0;
+    var startTs = null;
+    var lastActivePhase = 0;
+    var userScrolledSvg = false;
+    if (svgWrap) {
+      svgWrap.addEventListener('touchstart', function () { userScrolledSvg = true; }, { passive: true });
+    }
+
+    function setActivePhaseUI(phaseNum) {
+      if (phaseNum === lastActivePhase) return;
+      lastActivePhase = phaseNum;
+
+      if (livePhaseEl) {
+        livePhaseEl.className = 'journey-phase-chip' + (phaseNum === 2 ? ' is-p2' : (phaseNum === 3 ? ' is-p3' : ''));
+        livePhaseEl.textContent = phaseNum === 1
+          ? 'Phase I \u2022 Qualifier \u2014 Written (31 Jan \u2022 Captain Only)'
+          : (phaseNum === 2 ? 'Phase II \u2022 Knockout \u2014 Audio Visual (6 Feb)' : 'Phase III \u2022 Grand Final (7 Feb)');
+      }
+      if (liveCounterEl) {
+        liveCounterEl.className = 'journey-counter-pill' + (phaseNum === 2 ? ' is-p2' : (phaseNum === 3 ? ' is-p3' : ''));
+      }
+      for (var j = 0; j < stagePillars.length; j++) {
+        stagePillars[j].classList.toggle('is-active', j === phaseNum - 1);
+      }
+      for (var sb = 0; sb < topStepBtns.length; sb++) {
+        topStepBtns[sb].classList.toggle('is-active', sb === phaseNum - 1);
+      }
+
+      if (svgWrap && !userScrolledSvg && svgWrap.scrollWidth > svgWrap.clientWidth + 20) {
+        var maxScroll = svgWrap.scrollWidth - svgWrap.clientWidth;
+        var targetScroll = phaseNum === 1 ? 0 : (phaseNum === 2 ? maxScroll * 0.48 : maxScroll);
+        svgWrap.scrollTo({ left: targetScroll, behavior: 'smooth' });
+      }
+    }
+
+    function renderFrameAt(t) {
+      var fadeOutAll = t > 0.94 ? clamp01(1 - (t - 0.94) / 0.06) : 1;
+
+      if (track12) track12.setAttribute('stroke-dashoffset', (-t * 260).toFixed(1));
+      if (track23) track23.setAttribute('stroke-dashoffset', (-t * 260).toFixed(1));
+
+      // Active phase detection
+      var activePhase = t < 0.30 ? 1 : (t < 0.64 ? 2 : 3);
+      setActivePhaseUI(activePhase);
+
+      // Update live counter text dynamically during transitions
+      if (liveCounterEl) {
+        if (t < 0.11) {
+          liveCounterEl.textContent = 'Total Participants Entering Phase I';
+        } else if (t < 0.30) {
+          var qProgress = clamp01((t - 0.11) / 0.11);
+          liveCounterEl.textContent = qProgress < 0.95
+            ? 'Total Participants \u2192 Shortlisting Top 25 Teams...'
+            : 'Total Participants \u2192 25 Teams Qualified';
+        } else if (t < 0.64) {
+          var kProgress = clamp01((t - 0.39) / 0.17);
+          var fCount = Math.round(lerp(25, 5, easeInOut(kProgress)));
+          liveCounterEl.textContent = kProgress < 0.95
+            ? '25 Teams (3 Members Each) \u2192 ' + fCount + ' Teams Advancing...'
+            : '25 Teams (75 Members) \u2192 5 Finalist Teams';
+        } else {
+          liveCounterEl.textContent = '5 Finalist Teams (15 Members) \u2192 Grand Final (7 Feb)';
+        }
+      }
+
+      // Phase 1 Swarm (0.00 -> 0.24)
+      var scanProgress = clamp01((t - 0.10) / 0.12);
+      var scannerX = lerp(34, 316, scanProgress);
+      if (scanner) {
+        scanner.setAttribute('x', scannerX.toFixed(1));
+        scanner.setAttribute('opacity', (t >= 0.09 && t <= 0.23) ? (0.85 * fadeOutAll).toFixed(2) : '0');
+      }
+
+      for (var i = 0; i < p1Icons.length; i++) {
+        var p1 = p1Icons[i];
+        var enterP = clamp01((t - p1.col * 0.007) / 0.06);
+        var enterEase = easeInOut(enterP);
+        var curX = lerp(p1.tx - 68, p1.tx, enterEase);
+        var op = enterEase * fadeOutAll;
+        var sc = 0.88;
+        var fill = '#153D75';
+        var filt = '';
+
+        if (t >= 0.10) {
+          var passed = scannerX >= p1.tx;
+          if (passed) {
+            if (p1.selected) {
+              // Leave a clear brand-navy qualified footprint once traveler 25 peels off
+              var peelStart = 0.21 + (p1.col * 0.004);
+              var peelP = clamp01((t - peelStart) / 0.03);
+              op = lerp(1, 0.45, peelP) * fadeOutAll;
+              sc = 0.96;
+              fill = peelP > 0.5 ? '#1E4E92' : '#153D75';
+              filt = peelP > 0.5 ? '' : 'url(#jGlowCyan)';
+            } else {
+              op = 0.30 * enterEase * fadeOutAll;
+              fill = '#94a3b8';
+            }
+          }
+        }
+        p1.node.setAttribute('transform', 'translate(' + curX.toFixed(1) + ',' + p1.ty.toFixed(1) + ') scale(' + sc + ')');
+        p1.node.setAttribute('opacity', op.toFixed(3));
+        p1.node.setAttribute('fill', fill);
+        if (filt) p1.node.setAttribute('filter', filt); else p1.node.removeAttribute('filter');
+      }
+
+      // 25 Qualified Travelers (Zone 1 -> Bridge 1->2 -> Zone 2 Pods A-E)
+      for (var k = 0; k < icons25.length; k++) {
+        var ic = icons25[k];
+        var staggerK = (k % 5) * 0.01 + ic.podIdx * 0.012;
+        var flyP = clamp01((t - (0.21 + staggerK)) / 0.13);
+
+        if (flyP <= 0) {
+          ic.node.setAttribute('opacity', '0');
+          continue;
+        }
+
+        var x25, y25, sc25, op25, col25;
+        if (flyP < 1) {
+          var eFly = easeInOut(flyP);
+          // Funnel through bridge midpoint (370, 168) for clean path motion along line
+          if (eFly < 0.5) {
+            var s1 = eFly * 2;
+            x25 = lerp(ic.sx, 370, s1);
+            y25 = lerp(ic.sy, 168, s1) + Math.sin(s1 * Math.PI) * ((k % 2 === 0 ? -1 : 1) * 10);
+          } else {
+            var s2 = (eFly - 0.5) * 2;
+            x25 = lerp(370, ic.gx, s2);
+            y25 = lerp(168, ic.gy, s2);
+          }
+          sc25 = lerp(0.88, 0.92, eFly);
+          op25 = fadeOutAll;
+          col25 = mixColor(COL_CYAN, COL_PURPLE, eFly);
+          ic.node.setAttribute('filter', 'url(#jGlowPurple)');
+        } else {
+          // Inside Group Pods A-E during Knockout stage (0.37 -> 0.56)
+          x25 = ic.gx;
+          y25 = ic.gy;
+          var podWave = clamp01((t - (0.39 + ic.podIdx * 0.032)) / 0.05);
+          if (ic.isFinalist) {
+            var peel2 = clamp01((t - (0.56 + ic.podIdx * 0.012)) / 0.025);
+            sc25 = lerp(0.92, 1.12, podWave);
+            op25 = (1 - peel2) * fadeOutAll;
+            col25 = podWave > 0.3 ? 'rgb(217,35,50)' : 'rgb(30,78,146)';
+            ic.node.setAttribute('filter', 'url(#jGlowPurple)');
+          } else {
+            sc25 = lerp(0.92, 0.78, podWave);
+            op25 = lerp(1, 0.16, podWave) * fadeOutAll;
+            col25 = mixColor(COL_PURPLE, COL_MUTED, podWave);
+            ic.node.removeAttribute('filter');
+          }
+        }
+        ic.node.setAttribute('transform', 'translate(' + x25.toFixed(1) + ',' + y25.toFixed(1) + ') scale(' + sc25.toFixed(2) + ')');
+        ic.node.setAttribute('opacity', op25.toFixed(3));
+        ic.node.setAttribute('fill', col25);
+      }
+
+      // Highlight active Group Pods A-E during knockout ripple
+      for (var pd = 0; pd < pods.length; pd++) {
+        if (!pods[pd]) continue;
+        var podActive = t >= (0.38 + pd * 0.032) && t <= (0.45 + pd * 0.032);
+        pods[pd].setAttribute('stroke', podActive ? '#153D75' : '#B9CBE0');
+        pods[pd].setAttribute('stroke-width', podActive ? '2.4' : '1.4');
+      }
+
+      // 5 Finalist Travelers (Zone 2 -> Bridge 2->3 -> Zone 3 Grand Final Podium)
+      for (var f = 0; f < icons5.length; f++) {
+        var fin = icons5[f];
+        var fly5P = clamp01((t - (0.56 + f * 0.018)) / 0.14);
+        if (fly5P <= 0) {
+          fin.node.setAttribute('opacity', '0');
+          fin.halo.setAttribute('opacity', '0');
+          continue;
+        }
+        var e5 = easeInOut(fly5P);
+        var x5, y5;
+        if (e5 < 0.45) {
+          var a1 = e5 / 0.45;
+          x5 = lerp(fin.sx, 790, a1);
+          y5 = lerp(fin.sy, 168, a1);
+        } else {
+          var a2 = (e5 - 0.45) / 0.55;
+          x5 = lerp(790, fin.px, a2);
+          y5 = lerp(168, fin.py, a2) - Math.sin(a2 * Math.PI) * 18;
+        }
+        var sc5 = lerp(1.05, fin.pscale, e5);
+        var col5 = mixColor(COL_PURPLE, f === 2 ? COL_GOLD : COL_CORAL, e5);
+        var arriveGlow = clamp01((e5 - 0.72) / 0.28);
+
+        fin.node.setAttribute('transform', 'translate(' + x5.toFixed(1) + ',' + y5.toFixed(1) + ') scale(' + sc5.toFixed(2) + ')');
+        fin.node.setAttribute('opacity', fadeOutAll.toFixed(3));
+        fin.node.setAttribute('fill', col5);
+        fin.node.setAttribute('filter', 'url(#jGlowGold)');
+
+        fin.halo.setAttribute('cx', x5.toFixed(1));
+        fin.halo.setAttribute('cy', y5.toFixed(1));
+        fin.halo.setAttribute('r', (13 + Math.sin(t * 24 + f) * 2.5).toFixed(1));
+        fin.halo.setAttribute('opacity', (arriveGlow * 0.85 * fadeOutAll).toFixed(3));
+      }
+
+      // Bridge particles & spotlight / trophy pulses
+      for (var d = 0; d < connectorDots.length; d++) {
+        var cd = connectorDots[d];
+        if (cd.bridge === 1) {
+          var b1Active = t >= 0.20 && t <= 0.38;
+          var bt1 = (t * 7 + cd.offset) % 1;
+          cd.node.setAttribute('cx', lerp(336, 404, bt1).toFixed(1));
+          cd.node.setAttribute('cy', (168 + Math.sin(bt1 * Math.PI * 2) * 3).toFixed(1));
+          cd.node.setAttribute('opacity', b1Active ? (0.9 * fadeOutAll).toFixed(2) : '0');
+        } else {
+          var b2Active = t >= 0.55 && t <= 0.73;
+          var bt2 = (t * 7 + cd.offset) % 1;
+          cd.node.setAttribute('cx', lerp(756, 824, bt2).toFixed(1));
+          cd.node.setAttribute('cy', (168 + Math.sin(bt2 * Math.PI * 2) * 3).toFixed(1));
+          cd.node.setAttribute('opacity', b2Active ? (0.9 * fadeOutAll).toFixed(2) : '0');
+        }
+      }
+
+      var finalPhaseGlow = clamp01((t - 0.68) / 0.14);
+      if (spotlight) spotlight.setAttribute('opacity', (lerp(0.28, 0.95, finalPhaseGlow) * fadeOutAll).toFixed(2));
+      if (trophy) {
+        var trophyLift = finalPhaseGlow > 0.1 ? Math.sin(t * 22) * 3 : 0;
+        var trophyScale = lerp(0.96, 1.09, finalPhaseGlow);
+        trophy.setAttribute('transform', 'translate(963,' + (108 + trophyLift).toFixed(1) + ') scale(' + trophyScale.toFixed(2) + ')');
+      }
+      for (var sp = 0; sp < stageSparks.length; sp++) {
+        var sk = stageSparks[sp];
+        var st = (t * 4 + sk.phase) % 1;
+        sk.node.setAttribute('cx', (sk.baseX + Math.sin(st * 6) * 5).toFixed(1));
+        sk.node.setAttribute('cy', lerp(218, 128, st).toFixed(1));
+        sk.node.setAttribute('opacity', (finalPhaseGlow * (1 - st) * 0.85 * fadeOutAll).toFixed(2));
+      }
+
+      // Highlight badge footers inside zones
+      if (p1Badge) p1Badge.setAttribute('opacity', activePhase === 1 ? '1' : '0.78');
+      if (p2Badge) p2Badge.setAttribute('opacity', activePhase === 2 ? '1' : '0.78');
+      if (p3Badge) p3Badge.setAttribute('opacity', activePhase === 3 ? '1' : '0.78');
+    }
+
+    // Allow clicking top steppers or bottom phase pillars to jump to any phase immediately
+    function bindPhaseJump(btn) {
+      btn.addEventListener('click', function () {
+        var targetP = Number(btn.getAttribute('data-journey-phase') || '1');
+        var targetFrac = targetP === 1 ? 0.16 : (targetP === 2 ? 0.48 : 0.78);
+        animOffsetMs = targetFrac * CYCLE_MS;
+        startTs = performance.now();
+        userScrolledSvg = false;
+        renderFrameAt(targetFrac);
+      });
+    }
+    for (var pl = 0; pl < stagePillars.length; pl++) bindPhaseJump(stagePillars[pl]);
+    for (var sb2 = 0; sb2 < topStepBtns.length; sb2++) bindPhaseJump(topStepBtns[sb2]);
+
+    var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) {
+      renderFrameAt(0.82);
+      return;
+    }
+
+    function tick(now) {
+      if (startTs === null) startTs = now;
+      var elapsed = (now - startTs + animOffsetMs) % CYCLE_MS;
+      renderFrameAt(elapsed / CYCLE_MS);
+      window.requestAnimationFrame(tick);
+    }
+
+    window.requestAnimationFrame(tick);
   }
 
   function escapeHtml(str) {

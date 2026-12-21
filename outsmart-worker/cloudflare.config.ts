@@ -17,7 +17,7 @@ export default defineConfig({
 			DB: bindings.d1({ name: "outsmart-db" }),
 			KV: bindings.kv(),
 			PROGRAM_NAME: bindings.text("OUT Smart — Quiz by NEXT IAS"),
-			PROGRAM_TAGLINE: bindings.text("Where Raw Talent Meets Its True Potential."),
+			PROGRAM_TAGLINE: bindings.text("DIMAG KI BATTI JALAO"),
 			PHASE_1_DATETIME_ISO: bindings.text("2027-01-31T11:30:00+05:30"),
 			NEXTIAS_REFERENCE_URL: bindings.text("https://www.nextias.com/lp/anubhav-prelims"),
 			NEXTIAS_LOGO_URL: bindings.text("https://cdnstatic.nextias.com/cdn-cgi/image/format=auto/assets/images/logo/next-ias.png"),

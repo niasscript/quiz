@@ -56,7 +56,7 @@ var APP_URL_OVERRIDE = '';
  * Branding, Event Schedule & Admin Constants
  */
 var PROGRAM_NAME = 'OUT Smart — Quiz by NEXT IAS';
-var PROGRAM_TAGLINE = 'Where Raw Talent Meets Its True Potential.';
+var PROGRAM_TAGLINE = 'DIMAG KI BATTI JALAO';
 var PHASE_1_DATETIME_ISO = '2027-01-31T11:30:00+05:30';
 var ADMIN_PASSCODE = 'OUTSMART-ADMIN-2027'; // Change before production deployment
 
